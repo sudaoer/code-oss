@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempDisposableSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { checkInfo, checkReceipt, elapsed, isLatest } from '../scripts/publish.mjs';
+import { checkInfo, checkReceipt, elapsed, isLatest, verifyReceipts } from '../scripts/publish.mjs';
 
 const repo = 'sudaoer/code-oss';
 const run = {
@@ -19,6 +23,30 @@ test('复核 Windows 与 Linux 的校验记录，拒绝换包和重命名', () =
   checkReceipt(`${hash}  server.tar.gz\n`, 'server.tar.gz', hash);
   assert.throws(() => checkReceipt(`${hash} *client.zip`, 'client.zip', '00'.repeat(32)));
   assert.throws(() => checkReceipt(`${hash} *other.zip`, 'client.zip', hash));
+});
+
+test('发布需分别核对用户级和系统级安装包的测试回执', () => {
+  using dir = mkdtempDisposableSync(join(tmpdir(), 'code-oss-release-'));
+  const write = (file, contents) => writeFileSync(join(dir.path, file), contents);
+  const add = (file, receipt) => {
+    write(file, file);
+    write(receipt, `${createHash('sha256').update(file).digest('hex')} *${file}\r\n`);
+  };
+  add('code-oss-win32-x64.zip', 'windows.sha256');
+  add('code-oss-win32-x64-user-setup.exe', 'windows-user.sha256');
+  add('code-oss-win32-x64-system-setup.exe', 'windows-system.sha256');
+  add('code-oss-reh-linux-riscv64.tar.gz', 'server.sha256');
+  add('code-oss-sources.tar.gz', 'sources.sha256');
+  verifyReceipts(dir.path);
+  for (const target of ['user', 'system']) {
+    const file = `code-oss-win32-x64-${target}-setup.exe`;
+    write(file, '替换后的安装包');
+    assert.throws(() => verifyReceipts(dir.path), /与验证包不一致/);
+    const receipt = `windows-${target}.sha256`;
+    unlinkSync(join(dir.path, receipt));
+    assert.throws(() => verifyReceipts(dir.path), { code: 'ENOENT' });
+    add(file, receipt);
+  }
 });
 
 test('24 小时目标覆盖发现、排队、验证和发布', () => {

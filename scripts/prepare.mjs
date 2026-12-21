@@ -27,7 +27,10 @@ product.extensionEnabledApiProposals ??= {};
 product.extensionEnabledApiProposals['jeanp413.open-remote-ssh'] = ['resolvers', 'contribViewsRemote'];
 const patches = ['builtin-extensions.patch', 'linux-riscv64.patch', 'open-vsx.patch'];
 if (process.platform === 'win32') {
-  patches.push('windows-client.patch');
+  patches.push('windows-client.patch', 'windows-setup.patch');
+  product.win32DirName = product.win32NameVersion = product.nameShort;
+  product.win32x64UserAppId = '{{9E39859C-B7DA-404E-AE9E-8A1EC1975C98}';
+  product.win32x64AppId = '{{314E3CF8-E21A-4AA1-9ACA-FBC38428DA3C}';
   product.builtInExtensions.push({
     name: 'jeanp413.open-remote-ssh',
     version: '0.6.2',

@@ -60,3 +60,14 @@ try {
 } finally {
     $zip.Dispose()
 }
+
+Push-Location -LiteralPath $source
+try {
+    foreach ($target in 'user', 'system') {
+        pnpm.cmd run gulp "vscode-win32-x64-$target-setup"
+        Copy-Item -LiteralPath ".build/win32-x64/$target-setup/VSCodeSetup.exe" `
+            -Destination (Join-Path $dist.FullName "code-oss-win32-x64-$target-setup.exe")
+    }
+} finally {
+    Pop-Location
+}

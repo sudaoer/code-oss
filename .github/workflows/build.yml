@@ -82,7 +82,10 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-windows
-          path: dist/code-oss-win32-x64.zip
+          path: |
+            dist/code-oss-win32-x64.zip
+            dist/code-oss-win32-x64-user-setup.exe
+            dist/code-oss-win32-x64-system-setup.exe
           if-no-files-found: error
           compression-level: 0
           overwrite: true
@@ -199,7 +202,7 @@ jobs:
     name: 验证 Windows 安装与升级
     needs: [lock, windows]
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 40
     env: *build-env
     steps:
       - *checkout
@@ -208,13 +211,17 @@ jobs:
           name: release-windows
           path: dist
       - run: ./scripts/test-windows.ps1
+      - run: ./scripts/test-installers.ps1
       - shell: bash
         working-directory: dist
-        run: sha256sum code-oss-win32-x64.zip > windows.sha256
+        run: |
+          sha256sum code-oss-win32-x64.zip > windows.sha256
+          sha256sum code-oss-win32-x64-user-setup.exe > windows-user.sha256
+          sha256sum code-oss-win32-x64-system-setup.exe > windows-system.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-windows-test
-          path: dist/windows.sha256
+          path: dist/windows*.sha256
           if-no-files-found: error
           overwrite: true
 

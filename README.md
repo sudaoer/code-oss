@@ -2,12 +2,12 @@
 
 在 Windows x64 桌面上用 SSH 连接 Linux riscv64 主机。客户端与远端扩展宿主从同一份 [Code - OSS 源码](https://github.com/microsoft/vscode) 构建，按版本配套发布。此为非官方发行版。
 
-**[下载 Windows x64 ZIP](https://github.com/sudaoer/code-oss/releases/latest/download/code-oss-win32-x64.zip)** · [全部版本和校验值](https://github.com/sudaoer/code-oss/releases) · [构建进度](https://github.com/sudaoer/code-oss/actions)
+**Windows x64** · [用户级安装包](https://github.com/sudaoer/code-oss/releases/latest/download/code-oss-win32-x64-user-setup.exe) · [系统级安装包](https://github.com/sudaoer/code-oss/releases/latest/download/code-oss-win32-x64-system-setup.exe) · [ZIP](https://github.com/sudaoer/code-oss/releases/latest/download/code-oss-win32-x64.zip) · [全部版本和校验值](https://github.com/sudaoer/code-oss/releases) · [构建进度](https://github.com/sudaoer/code-oss/actions)
 
 ## 开始使用
 
 1. 在 Windows 上确认 `Get-Command ssh.exe, scp.exe` 能找到 OpenSSH 客户端，并用 `ssh 主机别名` 测试登录。SSH 主机配置可放在 `%USERPROFILE%\.ssh\config`。
-2. 将 ZIP 完整解压到新目录，运行 `Code - OSS.exe`。
+2. 仅自己使用时，运行用户级安装包，无需管理员权限。为所有用户安装时，运行系统级安装包，需要管理员权限。安装后从开始菜单启动 Code - OSS。也可将 ZIP 完整解压到新目录，运行 `Code - OSS.exe`。
 3. 按 `Ctrl+Shift+P`，执行 `Remote-SSH: Connect to Host...`，选择主机。内置的 [Open Remote - SSH](https://github.com/jeanp413/open-remote-ssh) 会安装匹配的服务端。打开远端文件夹即可编辑、搜索和使用终端。
 
 Windows 客户端默认通过原生 OpenSSH 连接，在本机下载服务端并通过 SCP 传输。远端需要 Bash、tar、gzip 和允许文件传输及 TCP 转发的 SSH 服务。默认安装目录为 `~/.vscode-server-oss`，远端无需访问 GitHub 或预装 Node.js。
@@ -16,12 +16,12 @@ Windows 客户端默认通过原生 OpenSSH 连接，在本机下载服务端并
 
 ## 更新和回退
 
-关闭客户端，将新版 ZIP 解压到新目录再启动。设置和已安装的扩展保留在用户目录。首次连接新版会安装对应的远端服务，旧版仍可从原目录启动。若仅需恢复旧版，可从[历史发布](https://github.com/sudaoer/code-oss/releases)下载对应的客户端。
+关闭客户端，下载与原安装范围相同的新版安装包并覆盖安装。ZIP 用户将新版解压到新目录即可，旧版仍可从原目录启动。设置和已安装的扩展保留在用户目录。首次连接新版会安装对应的远端服务。需要回退时，可从[历史发布](https://github.com/sudaoer/code-oss/releases)下载对应的客户端。
 
-Windows 可执行文件未签名。可在下载目录中用 PowerShell 计算 ZIP 的 SHA-256，与同一发布页的 `SHA256SUMS` 核对。
+Windows 客户端和安装包未签名。可在下载目录中用 PowerShell 计算所下载文件的 SHA-256，与同一发布页的 `SHA256SUMS` 核对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\code-oss-win32-x64.zip
+Get-FileHash -Algorithm SHA256 .\code-oss-win32-x64*.exe, .\code-oss-win32-x64*.zip
 ```
 
 ## 兼容性
@@ -43,7 +43,7 @@ Windows ZIP 根目录的 `LICENSE` 和 `LICENSES.chromium.html` 分别属于 Ele
 | 工作流 | 用途 |
 | --- | --- |
 | [跟踪上游稳定版](https://github.com/sudaoer/code-oss/actions/workflows/watch.yml) | 每 20 分钟安排一次检查，实际运行可能受 GitHub 排队影响。失败时在摘要查看阶段和日志，填入 `retry_version` 可重试指定版本。 |
-| [配套构建](https://github.com/sudaoer/code-oss/actions/workflows/build.yml) | 锁定源码后并行构建 Windows 客户端、远端扩展宿主、RISC-V 原生模块和开源组件源码包。两端分别在 Windows 和关闭 RVV 的 QEMU 内测试。手动运行默认仅生成候选包。 |
+| [配套构建](https://github.com/sudaoer/code-oss/actions/workflows/build.yml) | 锁定源码后并行构建 Windows 客户端、远端扩展宿主、RISC-V 原生模块和开源组件源码包。Windows 从同一份客户端生成 ZIP 和两个安装包，分别验证 ZIP 替换和两种范围的安装、同版覆盖与卸载。远端在关闭 RVV 的 QEMU 内测试。手动运行默认仅生成候选包。 |
 | [发布配套版本](https://github.com/sudaoer/code-oss/actions/workflows/publish.yml) | 自动跟版在两端通过后触发。手动发布时填入成功构建的 `build_run`。校验两端版本、下载地址和测试摘要，在同一份草稿中核对上传文件后公开。 |
 
 标签形如 `v1.151.1-r1`。同版重新发行时递增 `revision`。补发旧版不会覆盖最新版指向。每版提供 `build-info.json` 和 `SHA256SUMS`。

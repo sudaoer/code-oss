@@ -1,0 +1,58 @@
+diff --git a/build/gulpfile.vscode.win32.ts b/build/gulpfile.vscode.win32.ts
+index 0722b7f..7c16dca 100644
+--- a/build/gulpfile.vscode.win32.ts
++++ b/build/gulpfile.vscode.win32.ts
+@@ -114,5 +114,5 @@ function buildWin32Setup(arch: string, target: string): task.CallbackTask {
+ 		};
+ 
+-		if (quality === 'stable' || quality === 'insider') {
++		if ('win32ContextMenu' in product && (quality === 'stable' || quality === 'insider')) {
+ 			definitions['AppxPackage'] = `${quality === 'stable' ? 'code' : 'code_insider'}_${arch}.appx`;
+ 			definitions['AppxPackageDll'] = `${quality === 'stable' ? 'code' : 'code_insider'}_explorer_command_${arch}.dll`;
+diff --git a/build/win32/code.iss b/build/win32/code.iss
+index 40b35ae..a74ddbb 100644
+--- a/build/win32/code.iss
++++ b/build/win32/code.iss
+@@ -9,8 +9,9 @@ AppId={#AppId}
+ AppName={#NameLong}
+ AppVerName={#NameVersion}
+-AppPublisher=Microsoft Corporation
+-AppPublisherURL=https://code.visualstudio.com/
+-AppSupportURL=https://code.visualstudio.com/
+-AppUpdatesURL=https://code.visualstudio.com/
++#define Repository GetEnv("GITHUB_REPOSITORY") == "" ? "sudaoer/code-oss" : GetEnv("GITHUB_REPOSITORY")
++AppPublisher={#Repository}
++AppPublisherURL=https://github.com/{#Repository}
++AppSupportURL=https://github.com/{#Repository}/issues
++AppUpdatesURL=https://github.com/{#Repository}/releases
+ DefaultGroupName={#NameLong}
+ AllowNoIcons=yes
+@@ -107,5 +108,4 @@ Source: "*"; Excludes: "\CodeSignSummary*.md,\tools,\tools\*,\policies,\policies
+ Source: "{#ExeBasename}.exe"; DestDir: "{code:GetDestDir}"; DestName: "{code:GetExeBasename}"; Flags: ignoreversion
+ Source: "{#ExeBasename}.VisualElementsManifest.xml"; DestDir: "{code:GetDestDir}"; DestName: "{code:GetVisualElementsManifest}"; Flags: ignoreversion
+-Source: "tools\*"; DestDir: "{app}\{#VersionedResourcesFolder}\tools"; Flags: ignoreversion
+ Source: "policies\*"; DestDir: "{code:GetDestDir}\{#VersionedResourcesFolder}\policies"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+ Source: "bin\{#TunnelApplicationName}.exe"; DestDir: "{code:GetDestDir}\bin"; DestName: "{code:GetBinDirTunnelApplicationFilename}"; Flags: ignoreversion skipifsourcedoesntexist
+@@ -1367,5 +1367,5 @@ end;
+ function IsBackgroundUpdate(): Boolean;
+ begin
+-  Result := ExpandConstant('{param:update|false}') <> 'false';
++  Result := False;
+ end;
+ 
+@@ -1391,5 +1391,5 @@ begin
+   #if "user" == InstallTarget
+     if not WizardSilent() and IsAdmin() then begin
+-      if MsgBox('This User Installer is not meant to be run as an Administrator. If you would like to install VS Code for all users in this system, download the System Installer instead from https://code.visualstudio.com. Are you sure you want to continue?', mbError, MB_OKCANCEL) = IDCANCEL then begin
++      if MsgBox('当前安装程序仅供当前用户使用。如需为所有用户安装 {#NameShort}，请从 https://github.com/{#Repository}/releases 下载系统级安装包。确定要继续吗？', mbError, MB_OKCANCEL) = IDCANCEL then begin
+         Result := False;
+       end;
+@@ -1572,7 +1572,4 @@ end;
+ function ShouldUseWindows11ContextMenu(): Boolean;
+ begin
+-  // Use Windows 11 context menu only if:
+-  // 1. Running on Windows 11 or later
+-  // 2. User has NOT forced Windows 10 style context menus
+-  Result := IsWindows11OrLater() and not IsWindows10ContextMenuForced();
++  Result := False;
+ end;

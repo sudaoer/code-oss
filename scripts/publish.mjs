@@ -2,12 +2,22 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { api, buildId, compare, gh, pages, releasePattern, summary, upstreamTag } from './upstream.mjs';
 
 const windows = 'code-oss-win32-x64.zip';
+const userSetup = 'code-oss-win32-x64-user-setup.exe';
+const systemSetup = 'code-oss-win32-x64-system-setup.exe';
 const server = 'code-oss-reh-linux-riscv64.tar.gz';
 const sources = 'code-oss-sources.tar.gz';
-const files = [windows, server, sources, 'build-info.json'];
+const receipts = [
+  [windows, 'windows.sha256'],
+  [userSetup, 'windows-user.sha256'],
+  [systemSetup, 'windows-system.sha256'],
+  [server, 'server.sha256'],
+  [sources, 'sources.sha256']
+];
+const files = [...receipts.map(([file]) => file), 'build-info.json'];
 
 export function isLatest(tag, releases) {
   const [, version, revision] = tag.match(releasePattern);
@@ -65,10 +75,14 @@ export function elapsed(availableAt, run, publishedAt) {
   };
 }
 
-function verifyPackages(info) {
-  for (const [file, receipt] of [[windows, 'windows.sha256'], [server, 'server.sha256'], [sources, 'sources.sha256']]) {
-    checkReceipt(readFileSync(receipt, 'utf8'), file, digest(file));
+export function verifyReceipts(directory = '.') {
+  for (const [file, receipt] of receipts) {
+    checkReceipt(readFileSync(join(directory, receipt), 'utf8'), file, digest(join(directory, file)));
   }
+}
+
+function verifyPackages(info) {
+  verifyReceipts();
   const client = readJson('unzip', '-p', windows, 'resources/app/product.json');
   const remote = readJson('tar', '-xzOf', server, 'code-oss-reh-linux-riscv64/product.json');
   for (const product of [client, remote]) {
@@ -117,7 +131,13 @@ function publish() {
 
   const notes = [
     `基于 [Code - OSS ${info.version}](https://github.com/microsoft/vscode/commit/${info.commit}) 的非官方配套构建。`,
-    `下载 \`${windows}\`，解压并运行 \`Code - OSS.exe\`。选择主机后，Windows 默认通过本机 OpenSSH 和 SCP 自动传送并安装本版 Linux riscv64 服务端。`,
+    'Windows x64 提供三种下载方式。',
+    [
+      `- 仅为当前用户安装 \`${userSetup}\`，无需管理员权限。`,
+      `- 为所有用户安装 \`${systemSetup}\`，需要管理员权限。`,
+      `- 下载 \`${windows}\`，解压后运行 \`Code - OSS.exe\`。`
+    ].join('\n'),
+    `选择主机后，Windows 默认通过本机 OpenSSH 和 SCP 自动传送并安装本版 Linux riscv64 服务端。`,
     `远端使用 Node.js ${runtime}，面向 RV64GC 和 glibc。默认扩展源为 Open VSX。`,
     `本发行版不含内置 Copilot 扩展、SDK 或 CLI。第三方许可见客户端的 \`resources/app/ThirdPartyNotices.txt\` 和服务端的 \`ThirdPartyNotices.txt\`。FFmpeg、jschardet、elkjs 和 fish 相关源码及说明见 \`${sources}\`。`,
     `已通过 [Windows 客户端和禁用 RVV 的 QEMU 测试](${run.html_url})。两端构建标识为 \`${info.buildId}\`。`,
