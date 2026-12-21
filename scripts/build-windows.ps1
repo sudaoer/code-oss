@@ -31,11 +31,17 @@ if ($product.commit -cne $env:BUILD_SOURCEVERSION) {
     throw 'Windows 客户端构建标识与锁定版本不符'
 }
 $ssh = Join-Path $app 'extensions/jeanp413.open-remote-ssh'
-foreach ($file in 'LICENSE.txt', 'package.json', 'lib/extension.js', 'lib/scripts/server-setup.sh') {
+foreach ($file in 'LICENSE.txt', 'package.json', 'lib/extension.js', 'lib/scripts/server-setup.sh',
+    'lib/native/nativeSshServer.js', 'lib/native/askpass.ps1', 'lib/native/askpass-node.js') {
     if (!(Test-Path -LiteralPath "$ssh/$file" -PathType Leaf)) {
         throw "内置 Open Remote - SSH 缺少 $file"
     }
 }
+$manifest = Get-Content -Raw -LiteralPath "$ssh/package.json" | ConvertFrom-Json -AsHashtable
+$settings = $manifest.contributes.configuration.properties
+$settings['remote.SSH.connectionBackend'].default = 'native'
+$settings['remote.SSH.localServerDownload'].default = 'always'
+$manifest | ConvertTo-Json -Depth 100 -Compress | Set-Content -LiteralPath "$ssh/package.json" -Encoding utf8NoBOM
 
 $dist = New-Item -ItemType Directory -Path 'dist' -Force
 $zip = [IO.File]::Create((Join-Path $dist.FullName 'code-oss-win32-x64.zip'))

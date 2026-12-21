@@ -17,6 +17,8 @@ exports.activate = async function () {
     assert.ok(ssh.isActive);
     assert.ok((await vscode.commands.getCommands()).includes('openremotessh.openEmptyWindow'));
     const remote = vscode.workspace.getConfiguration('remote.SSH');
+    assert.equal(remote.get('connectionBackend'), 'native');
+    assert.equal(remote.get('localServerDownload'), 'always');
     assert.equal(remote.get('serverVersion'), 'match');
     assert.equal(remote.get('serverValidation'), 'strict');
 

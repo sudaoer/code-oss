@@ -9,7 +9,7 @@
 | Windows x64 客户端 | 提供 ZIP，解压即用。用户下载新版替换程序目录，原有设置和已安装扩展保留。 |
 | Linux riscv64 远端服务 | 由 SSH 扩展自动安装远端扩展宿主包（REH）。面向通用 RV64GC 和 glibc，随包提供匹配的 Node.js 和原生依赖，不要求向量指令（RVV）。 |
 
-- 客户端内置 [Open Remote - SSH](https://github.com/jeanp413/open-remote-ssh)，预设本仓库的服务端下载地址。已有可用 SSH 连接的用户无需手动安装服务端或填写下载地址。
+- 客户端内置 [Open Remote - SSH](https://github.com/jeanp413/open-remote-ssh)，预设本仓库的服务端下载地址。默认使用 Windows 的原生 OpenSSH，由客户端下载安装包并通过 SCP 传送到远端。首次连接无需手动安装服务端，远端无需访问 GitHub。
 - 两端从同一上游提交构建，按构建标识严格匹配。首次连接自动安装对应版本，重连复用已安装版本。更换客户端版本后自动选择匹配的服务端，旧客户端仍能连接对应的旧版。
 - 默认使用 [Open VSX](https://open-vsx.org/)，支持从本地 VSIX 安装扩展。需要在远端运行的扩展由远端扩展宿主执行。
 

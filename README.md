@@ -6,11 +6,11 @@
 
 ## 开始使用
 
-1. 在 Windows 上确认 `ssh 主机别名` 可以登录。SSH 主机配置可放在 `%USERPROFILE%\.ssh\config`。
+1. 在 Windows 上确认 `Get-Command ssh.exe, scp.exe` 能找到 OpenSSH 客户端，并用 `ssh 主机别名` 测试登录。SSH 主机配置可放在 `%USERPROFILE%\.ssh\config`。
 2. 将 ZIP 完整解压到新目录，运行 `Code - OSS.exe`。
 3. 按 `Ctrl+Shift+P`，执行 `Remote-SSH: Connect to Host...`，选择主机。内置的 [Open Remote - SSH](https://github.com/jeanp413/open-remote-ssh) 会安装匹配的服务端。打开远端文件夹即可编辑、搜索和使用终端。
 
-远端需要 Bash、tar、gzip 和允许 TCP 转发的 SSH 服务。默认使用 wget 或 curl 将服务端下载到 `~/.vscode-server-oss`，无需在远端安装 Node.js。若远端无法访问 GitHub，可在客户端设置中将 `remote.SSH.localServerDownload` 设为 `always`，由本机下载后传输。
+Windows 客户端默认通过原生 OpenSSH 连接，在本机下载服务端并通过 SCP 传输。远端需要 Bash、tar、gzip 和允许文件传输及 TCP 转发的 SSH 服务。默认安装目录为 `~/.vscode-server-oss`，远端无需访问 GitHub 或预装 Node.js。
 
 扩展面板使用 [Open VSX](https://open-vsx.org/)。要安装本地插件，在扩展面板的更多操作中选择 `Install from VSIX...`。含原生程序的远端扩展需支持 Linux riscv64。
 

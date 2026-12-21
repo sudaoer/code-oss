@@ -95,7 +95,7 @@ function publish() {
 
   const notes = [
     `基于 [Code - OSS ${info.version}](https://github.com/microsoft/vscode/commit/${info.commit}) 的非官方配套构建。`,
-    `下载 \`${windows}\`，解压并运行 \`Code - OSS.exe\`。选择 SSH 主机后会自动安装本版 Linux riscv64 远端服务。`,
+    `下载 \`${windows}\`，解压并运行 \`Code - OSS.exe\`。选择主机后，Windows 默认通过本机 OpenSSH 和 SCP 自动传送并安装本版 Linux riscv64 服务端。`,
     `远端使用 Node.js ${runtime}，面向 RV64GC 和 glibc。默认扩展源为 Open VSX。`,
     `已通过 [Windows 客户端和禁用 RVV 的 QEMU 测试](${run.html_url})。两端构建标识为 \`${info.buildId}\`。`,
     `${info.timeSource}为 ${info.availableAt}。下载包可用 \`SHA256SUMS\` 核验。`,
