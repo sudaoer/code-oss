@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFile, execFileSync, spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFile, execFileSync } from 'node:child_process';
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -19,8 +19,8 @@ const profile = join(temp, 'profile');
 const extensions = join(temp, 'extensions');
 const args = [`--user-data-dir=${profile}`, `--extensions-dir=${extensions}`, '--disable-telemetry', '--disable-updates'];
 
-// 将本机的候选包映射到远端环回端口，走扩展自身的下载和安装流程。
-let tunnel, server, downloads = 0;
+// 候选包仅在 Windows 环回地址提供，安装过程必须经由客户端传输。
+let server, downloads = 0;
 async function serveCandidate(template, archive) {
   downloads = 0;
   const size = statSync(archive).size;
@@ -33,32 +33,23 @@ async function serveCandidate(template, archive) {
     createReadStream(archive).pipe(res);
   });
   await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
-  const forward = `127.0.0.1:0:127.0.0.1:${server.address().port}`;
-  tunnel = spawn('ssh.exe', [...ssh, '-o', 'ExitOnForwardFailure=yes', '-N', '-R', forward, host], { windowsHide: true });
-  const port = await new Promise((ok, fail) => {
-    const timer = setTimeout(() => fail(new Error('等待 SSH 反向转发超时')), 30_000);
-    let log = '';
-    tunnel.stderr.on('data', chunk => {
-      log += chunk;
-      const match = log.match(/Allocated port (\d+)/);
-      if (match) {
-        clearTimeout(timer);
-        ok(match[1]);
-      }
-    });
-    tunnel.once('error', fail);
-    tunnel.once('exit', () => {
-      clearTimeout(timer);
-      fail(new Error(`SSH 转发已中断 ${log}`));
-    });
-  });
-  return `http://127.0.0.1:${port}${endpoint}`;
+  return `http://127.0.0.1:${server.address().port}${endpoint}`;
 }
 
 function stopDownload() {
-  tunnel?.kill();
   server?.close();
-  tunnel = server = undefined;
+  server = undefined;
+}
+
+function verifyTransfer(template) {
+  const url = template.replace('${os}', 'linux').replace('${arch}', 'riscv64');
+  const logs = join(profile, 'logs');
+  const found = readdirSync(logs, { recursive: true }).filter(file => file.endsWith('Remote - SSH.log')).some(file => {
+    const log = readFileSync(join(logs, file), 'utf8');
+    return log.includes(`[local-download] downloading ${url}`) && log.includes('[local-download] launching scp');
+  });
+  assert.ok(found, '未找到客户端下载安装包并调用 SCP 的记录');
+  console.log(`已核实 Windows 下载和 SCP 传输，来源为 ${url}`);
 }
 
 async function check(client, remote, phase) {
@@ -108,6 +99,12 @@ async function unpack(name) {
   assert.match(product.serverDownloadUrlTemplate, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/v\d+\.\d+\.\d+-r\d+\/code-oss-reh-\$\{os\}-\$\{arch\}\.tar\.gz$/);
   assert.equal(product.extensionsGallery.serviceUrl, 'https://open-vsx.org/vscode/gallery');
   console.log(product.version, product.commit);
+  if (!name) {
+    const manifest = JSON.parse(readFileSync(join(app, 'extensions/jeanp413.open-remote-ssh/package.json'), 'utf8'));
+    const config = manifest.contributes.configuration.properties;
+    assert.equal(config['remote.SSH.connectionBackend'].default, 'native');
+    assert.equal(config['remote.SSH.localServerDownload'].default, 'always');
+  }
   return { client, app, product, archive: join(dist, 'code-oss-reh-linux-riscv64.tar.gz') };
 }
 
@@ -133,14 +130,21 @@ try {
     'window.restoreWindows': 'none'
   };
   mkdirSync(join(profile, 'User'), { recursive: true });
-  const connect = async ({ client, product, archive }, phase) => {
-    if (mode !== '--published') {
-      settings['remote.SSH.serverDownloadUrlTemplate'] = await serveCandidate(product.serverDownloadUrlTemplate, archive);
+  const connect = async (pair, phase) => {
+    const { client, product, archive } = pair;
+    const session = { ...settings };
+    if (pair === previous) {
+      session['remote.SSH.connectionBackend'] = 'native';
+      session['remote.SSH.localServerDownload'] = 'always';
     }
-    writeFileSync(join(profile, 'User/settings.json'), JSON.stringify(settings));
+    if (mode !== '--published') {
+      session['remote.SSH.serverDownloadUrlTemplate'] = await serveCandidate(product.serverDownloadUrlTemplate, archive);
+    }
+    writeFileSync(join(profile, 'User/settings.json'), JSON.stringify(session));
     await check(client, remote, phase);
     stopDownload();
     if (mode !== '--published') assert.ok(downloads > 0, '首次连接未下载候选包');
+    verifyTransfer(session['remote.SSH.serverDownloadUrlTemplate'] ?? product.serverDownloadUrlTemplate);
     const installed = await run('ssh.exe', [...ssh, host, 'cat', `${remote}/server/bin/${product.commit}/product.json`], options);
     assert.equal(JSON.parse(installed.stdout).commit, product.commit);
   };

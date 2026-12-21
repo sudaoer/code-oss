@@ -51,6 +51,19 @@ export function checkReceipt(text, file, hash) {
   assert.ok(receipt && receipt[1] === hash && receipt[2] === file, `${file} 与验证包不一致`);
 }
 
+export function elapsed(availableAt, run, publishedAt) {
+  const start = Date.parse(availableAt);
+  const created = Math.max(start, Date.parse(run.created_at));
+  const completed = Math.max(created, Date.parse(run.updated_at));
+  const end = Date.parse(publishedAt);
+  const hours = ms => (ms / 3600_000).toFixed(2);
+  return {
+    total: hours(end - start),
+    overdue: end - start > 24 * 3600_000,
+    detail: `本次构建触发前 ${hours(created - start)} 小时，排队、构建和测试 ${hours(completed - created)} 小时，验收到发布 ${hours(end - completed)} 小时。`
+  };
+}
+
 function verifyPackages(info) {
   for (const [file, receipt] of [[windows, 'windows.sha256'], [server, 'server.sha256']]) {
     checkReceipt(readFileSync(receipt, 'utf8'), file, digest(file));
@@ -123,9 +136,9 @@ function publish() {
   const release = JSON.parse(gh('api', path, '-X', 'PATCH',
     '-F', 'draft=false', '-f', `make_latest=${isLatest(tag, releases)}`));
   assert.ok(!release.draft && release.published_at);
-  const hours = (Date.parse(release.published_at) - Date.parse(info.availableAt)) / 3600000;
-  summary(`[${tag}](${release.html_url}) 于 ${release.published_at} 发布，距${info.timeSource} ${hours.toFixed(2)} 小时。`);
-  if (hours > 24) summary(`::warning::${tag} 已超过 24 小时目标，详情见 ${run.html_url}`);
+  const time = elapsed(info.availableAt, run, release.published_at);
+  summary(`[${tag}](${release.html_url}) 于 ${release.published_at} 发布，距${info.timeSource} ${time.total} 小时。\n\n${time.detail}`);
+  if (time.overdue) console.warn(`::warning::${tag} 已超过 24 小时目标。${time.detail}${run.html_url}`);
 }
 
 if (import.meta.main) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkInfo, checkReceipt, isLatest } from '../scripts/publish.mjs';
+import { checkInfo, checkReceipt, elapsed, isLatest } from '../scripts/publish.mjs';
 
 const repo = 'sudaoer/code-oss';
 const run = {
@@ -19,6 +19,14 @@ test('复核 Windows 与 Linux 的校验记录，拒绝换包和重命名', () =
   checkReceipt(`${hash}  server.tar.gz\n`, 'server.tar.gz', hash);
   assert.throws(() => checkReceipt(`${hash} *client.zip`, 'client.zip', '00'.repeat(32)));
   assert.throws(() => checkReceipt(`${hash} *other.zip`, 'client.zip', hash));
+});
+
+test('24 小时目标覆盖发现、排队、验证和发布', () => {
+  const times = { created_at: '2026-12-20T05:35:07Z', updated_at: '2026-12-20T06:05:07Z' };
+  assert.equal(elapsed(info.availableAt, times, '2026-12-20T06:35:07Z').overdue, false);
+  const late = elapsed(info.availableAt, times, '2026-12-20T06:35:08Z');
+  assert.equal(late.overdue, true);
+  assert.match(late.detail, /触发前 23\.00 小时/);
 });
 
 test('补发旧版和旧修订不改变最新版指向', () => {
