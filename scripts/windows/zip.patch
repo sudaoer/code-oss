@@ -1,0 +1,10 @@
+diff --git a/build/gulpfile.vscode.ts b/build/gulpfile.vscode.ts
+--- a/build/gulpfile.vscode.ts
++++ b/build/gulpfile.vscode.ts
+@@ -447,5 +447,5 @@
+ 				.pipe(rename(f => f.dirname = `policies/${f.dirname}`)));
+ 
+-			if (quality === 'stable' || quality === 'insider') {
++			if ('win32ContextMenu' in product && (quality === 'stable' || quality === 'insider')) {
+ 				result = merge(result, gulp.src('.build/win32/appx/**', { base: '.build/win32' }));
+ 				const rawVersion = version.replace(/-\w+$/, '').split('.');

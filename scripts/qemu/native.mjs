@@ -7,12 +7,15 @@ import { resolve } from 'node:path';
 const require = createRequire(resolve('server/package.json'));
 assert.equal(process.arch, 'riscv64');
 assert.equal(require('./product.json').commit, process.argv[2]);
+assert.equal(require('./package.json').nativeBuild.target, process.versions.node);
+const gitRequire = createRequire(resolve('server/extensions/git/package.json'));
+assert.equal(typeof gitRequire('@vscode/fs-copyfile').cp, 'function');
 require('@vscode/spdlog');
 const db = new (require('@vscode/sqlite3').Database)(':memory:');
 const row = await new Promise((ok, fail) => db.get('select 1 as n', (err, row) => err ? fail(err) : ok(row)));
 assert.equal(row.n, 1);
 db.close();
-console.log('Node.js、日志和 SQLite 通过', process.version, process.arch);
+console.log('Node.js、Git 文件复制模块、日志和 SQLite 通过', process.version, process.arch);
 
 const directory = resolve('workspace');
 const file = resolve(directory, 'sample.txt');
@@ -20,7 +23,7 @@ mkdirSync(directory);
 writeFileSync(file, '初始内容');
 const changed = Promise.withResolvers();
 const watcher = await require('@parcel/watcher').subscribe(directory, (err, events) => {
-    if (err) changed.reject(err);
+    if (err) return changed.reject(err);
     if (events.some(event => event.path === file && event.type === 'update')) changed.resolve();
 });
 try {

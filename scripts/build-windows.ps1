@@ -8,9 +8,24 @@ if ($env:BUILD_SOURCEVERSION -cnotmatch '^[0-9a-f]{40}$') {
 
 $source = (Resolve-Path -LiteralPath $env:VSCODE_DIR).Path
 $package = Join-Path (Split-Path -Parent $source) 'VSCode-win32-x64'
+$env:VSCODE_QUALITY = 'stable'
+# 限制 esbuild 同时打包多个桌面入口时的内存峰值。
+$env:GOMAXPROCS = '2'
+$env:GOMEMLIMIT = '1800MiB'
+if (!(Get-Command signtool.exe -ErrorAction SilentlyContinue)) {
+    $tool = Get-ChildItem -Path "${env:ProgramFiles(x86)}/Windows Kits/10/bin/*/x64/signtool.exe" |
+        Sort-Object -Property { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+    if (!$tool) { throw 'Windows SDK 中缺少 signtool.exe' }
+    $env:PATH = "$($tool.DirectoryName);$env:PATH"
+}
 Push-Location -LiteralPath $source
 try {
-    pnpm.cmd run gulp vscode-win32-x64-min
+    git apply "$PSScriptRoot/windows/zip.patch"
+    try {
+        pnpm.cmd run gulp vscode-win32-x64-min
+    } finally {
+        git apply --reverse "$PSScriptRoot/windows/zip.patch"
+    }
 } finally {
     Pop-Location
 }

@@ -9,7 +9,7 @@ uname -srmo
 getconf GNU_LIBC_VERSION
 if [[ ${QEMU_NO_RVV:-} == 1 ]]; then
     awk '/^isa[[:space:]]*:/ {
-        print $3
+        if (!found) print $3
         if ($3 !~ /^rv64/ || $3 ~ /^rv64[^_]*v/) exit 1
         found=1
     } END {if (!found) exit 1}' /proc/cpuinfo
@@ -32,7 +32,7 @@ trap 'cleanup "$?"' EXIT
 mkdir "$tmp/server"
 tar -mxzf "$archive" -C "$tmp/server" --strip-components=1
 cd "$tmp"
-export HOME="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/config"
+export HOME="$tmp" XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/config" XDG_RUNTIME_DIR="$tmp"
 cat /proc/sys/kernel/random/uuid > token
 setsid server/bin/code-server-oss --start-server --host=127.0.0.1 --port=0 \
     --server-data-dir "$tmp/data" --connection-token-file "$tmp/token" \

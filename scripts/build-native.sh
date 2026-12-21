@@ -56,6 +56,7 @@ build_module() {
     cd "$1"
     if [[ $1 == koffi ]]; then
         # 预编译的 koffi-linux-riscv64 使用 RVV，按发布基线从锁定源码编译。
+        export CXXFLAGS="$CXXFLAGS -ffile-prefix-map=$PWD=."
         node cnoke.cjs -P . -D src/koffi -t linux_riscv64d --release \
             -d CMAKE_SYSTEM_NAME=Linux -d CMAKE_SYSTEM_PROCESSOR=riscv64 \
             -d CMAKE_ASM_COMPILER="$CC"
@@ -82,7 +83,7 @@ printf '%s\n' "$version" > "$package/node-version.txt"
 # 只拷贝本次构建的本地模块和目标架构对应的 rg。
 filters=(--exclude='/.bin' --exclude='/.pnpm*' --exclude='/.modules.yaml' --exclude='/vscode-web'
     --exclude='/@koromix' --exclude='/@vscode/windows-*' --exclude='/@vscode/sandbox-runtime/vendor/seccomp/*/'
-    --exclude='/node-pty/third_party' --exclude='/node-pty/prebuilds' --exclude='/node-pty/deps'
+    --exclude='/node-pty/third_party' --exclude='/node-pty/prebuilds' --exclude='/node-pty/deps' --exclude='/node-pty/node-addon-api'
     --exclude='/@vscode/sqlite3/deps' --exclude='/@vscode/spdlog/deps'
     --exclude='/@vscode/ripgrep-universal/bin' --exclude='/koffi/build')
 for name in "${modules[@]}"; do

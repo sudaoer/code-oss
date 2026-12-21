@@ -58,7 +58,11 @@ foreach ($phase in 'initial', 'replacement') {
     $environment.CODE_OSS_PROBE_PHASE = $phase
     $environment.CODE_OSS_PROBE_RESULT = Join-Path $test "$phase.json"
     Invoke-ClientCheck $exe @('--disable-gpu', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry') $environment
+    if (!(Test-Path -LiteralPath $environment.CODE_OSS_PROBE_RESULT)) {
+        throw "客户端退出后未收到用户测试扩展的报告，日志位于 $($environment.APPDATA)"
+    }
     $report = Get-Content -Raw -LiteralPath $environment.CODE_OSS_PROBE_RESULT | ConvertFrom-Json -AsHashtable
     if (!$report.passed) { throw $report.error }
-    Write-Host "$phase 验证通过，Open Remote - SSH $($report.ssh)，用户设置已加载"
+    $name = $phase -eq 'initial' ? '首次启动' : '替换程序后启动'
+    Write-Host "$name 验证通过，Open Remote - SSH $($report.ssh)，用户设置已加载"
 }

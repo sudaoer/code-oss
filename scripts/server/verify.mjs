@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import {
   accessSync, closeSync, constants, openSync, readFileSync, readSync,
-  readdirSync, realpathSync
+  readdirSync, readlinkSync, realpathSync
 } from 'node:fs';
-import { join, sep } from 'node:path';
+import { isAbsolute, join, sep } from 'node:path';
 
 const root = realpathSync(process.argv[2]);
 const product = JSON.parse(readFileSync(join(root, 'product.json'), 'utf8'));
@@ -11,9 +11,9 @@ assert.match(process.argv[3], /^[0-9a-f]{40}$/);
 assert.equal(product.commit, process.argv[3], '服务端构建标识不匹配');
 assert.equal(product.serverApplicationName, 'code-server-oss');
 
-const rg = 'node_modules/@vscode/ripgrep-universal/bin/linux-riscv64/rg';
-for (const file of ['bin/code-server-oss', 'node', rg]) {
-  accessSync(join(root, file), constants.X_OK);
+const executables = [join(root, 'node'), join(root, 'node_modules/@vscode/ripgrep-universal/bin/linux-riscv64/rg')];
+for (const file of [join(root, 'bin/code-server-oss'), ...executables]) {
+  accessSync(file, constants.X_OK);
 }
 for (const file of ['out/server-main.js', 'out/bootstrap-fork.js', 'extensions/git/package.json']) {
   accessSync(join(root, file), constants.R_OK);
@@ -39,13 +39,13 @@ function isAnyCPU(file) {
   return false;
 }
 
-const header = Buffer.alloc(20);
+const header = Buffer.alloc(64);
 const machO = new Set([0xfeedface, 0xcefaedfe, 0xfeedfacf, 0xcffaedfe, 0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca]);
 for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
   const file = join(entry.parentPath, entry.name);
   if (entry.isDirectory()) continue;
   if (entry.isSymbolicLink()) {
-    assert(realpathSync(file).startsWith(root + sep), `链接指向包外 ${file}`);
+    assert(!isAbsolute(readlinkSync(file)) && realpathSync(file).startsWith(root + sep), `链接指向包外 ${file}`);
     continue;
   }
   assert(entry.isFile(), `不支持的文件类型 ${file}`);
@@ -53,9 +53,11 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
   const size = readSync(fd, header);
   closeSync(fd);
   const magic = size >= 4 ? header.readUInt32BE(0) : 0;
-  if (magic === 0x7f454c46 || entry.name.endsWith('.node') || file === join(root, 'node') || file === join(root, rg)) {
-    assert(size === 20 && magic === 0x7f454c46 && header[4] === 2 && header[5] === 1 &&
-      header.readUInt16LE(18) === 243, `需要 64 位小端 RISC-V ELF 文件 ${file}`);
+  if (magic === 0x7f454c46 || entry.name.endsWith('.node') || executables.includes(file)) {
+    // ELF64 小端，机器号 EM_RISCV，使用 LP64D 双精度浮点调用约定。
+    assert(size === header.length && magic === 0x7f454c46 && header[4] === 2 && header[5] === 1 &&
+      header.readUInt16LE(18) === 243 && (header.readUInt32LE(48) & 6) === 4,
+      `需要 64 位小端 RISC-V ELF 文件（LP64D） ${file}`);
   } else if (magic >>> 16 === 0x4d5a) {
     assert(entry.name.endsWith('.dll') && isAnyCPU(file), `不兼容的 PE 文件 ${file}`);
   } else {

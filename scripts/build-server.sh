@@ -15,8 +15,6 @@ server="$(dirname "$source_dir")/vscode-reh-linux-riscv64"
 cp LICENSE.txt ThirdPartyNotices.txt "$server/"
 mkdir -p "$root/.work"
 mkdir "$root/.work/server"
-# Git 扩展从服务端根目录加载和 Node.js 配套的 RISC-V 原生模块。
 tar -C "$server" \
-  --exclude='./extensions/git/node_modules/@vscode/fs-copyfile' \
   --exclude='./extensions/ms-vscode.js-debug/src/win32-app-container-tokens.*.node' \
   -cf - . | tar -C "$root/.work/server" -xf -
