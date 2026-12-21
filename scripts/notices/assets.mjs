@@ -88,7 +88,7 @@ export function assetNotices({ platform, repository, tag, root }) {
   const mermaid = 'extensions/mermaid-markdown-features';
   add(`${title('elkjs')} - EPL-2.0`, 'https://github.com/kieler/elkjs',
     'Copyright (c) 2017 Kiel University and others.\nCopyright (c) 2021 Kiel University and others.',
-    `${title('mermaid', mermaid)} 图表使用 elkjs 布局库。许可正文见 ${mermaid}/ThirdPartyNotices.txt，源码和构建材料见 code-oss-sources/elkjs/。`, sources);
+    `${title('mermaid', mermaid)} 图表使用 elkjs 布局库。许可正文见 ${mermaid}/ThirdPartyNotices.txt，源码和构建材料见 code-oss-sources/ 下的 elkjs/ 和 elk/（Eclipse Layout Kernel）。`, sources);
   add(`${title('@iconify-json/logos', mermaid)} - CC0-1.0`, 'https://github.com/gilbarbara/logos/blob/master/LICENSE.txt',
     'Gil Barbara 提供的图标集用于 Mermaid 图表。品牌及商标权归各自权利人。');
 

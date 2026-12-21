@@ -1,0 +1,9 @@
+allprojects {
+    afterEvaluate {
+        repositories.clear()
+        repositories.mavenCentral()
+        configurations.all {
+            resolutionStrategy.force 'org.eclipse.elk:org.eclipse.elk.core.meta:0.10.0'
+        }
+    }
+}

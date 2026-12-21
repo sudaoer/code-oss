@@ -103,7 +103,9 @@ async function collect(platform, app) {
     }
   }
 
-  const sections = [baseNotices(root, app), rule, assetNotices({ platform, root, tag, repository })];
+  const sections = [baseNotices(root, app), rule,
+    'Code - OSS 远程开发版（本仓库的原创改动）\n' + read(join(import.meta.dirname, '../LICENSE')),
+    rule, assetNotices({ platform, root, tag, repository })];
   if (windows) {
     const ssh = join(app, 'extensions/jeanp413.open-remote-ssh');
     const { version } = JSON.parse(read(join(ssh, 'package.json')));

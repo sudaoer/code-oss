@@ -32,9 +32,15 @@ Get-FileHash -Algorithm SHA256 .\code-oss-win32-x64*.exe, .\code-oss-win32-x64*.
 
 ## 源码与许可
 
+本仓库中作者有权许可的原创内容（包括构建脚本、文档和补丁中的原创改动）采用 [MIT 许可](LICENSE)。补丁中的上游代码、第三方组件和资源仍适用各自的许可。按当前脚本构建的客户端和服务端均在 `ThirdPartyNotices.txt` 中附上本仓库的许可正文。
+
 Windows ZIP 根目录的 `LICENSE` 和 `LICENSES.chromium.html` 分别属于 Electron 和 Chromium。Code - OSS 的 MIT 许可和第三方声明位于 `resources/app/LICENSE.txt`、`resources/app/ThirdPartyNotices.txt`。Linux 服务端将这两个文本放在顶层，另附 `LICENSE.node.txt`。扩展目录内的独立许可和声明同样适用。
 
-每个新版发布页的 `code-oss-sources.tar.gz` 提供 FFmpeg 及 Electron 补丁、jschardet、elkjs、fish 帮助资料和相关构建说明。解压后查看 `README.md`、`sources.json` 和逐文件校验值。编辑器来源见同版 `build-info.json` 的 `commit`，本仓库的构建代码对应 `downstream`。
+Windows 客户端使用 Electron 随附的 FFmpeg 动态库（LGPL 2.1 或后续版本），保留 H.264 和 AAC 解码支持。相关专利许可需按分发地区和用途另行核查，参见 [FFmpeg 法律说明](https://ffmpeg.org/legal.html)。
+
+新版发布页的 `code-oss-sources.tar.gz` 提供 FFmpeg 及 Electron 补丁、jschardet、elkjs、Eclipse Layout Kernel（ELK）源码、fish 帮助资料和相关构建说明。解压后查看 `README.md`、`sources.json` 和逐文件校验值。编辑器来源见同版 `build-info.json` 的 `commit`，本仓库的构建代码对应 `downstream`。
+
+`v1.151.1-r4` 原源码包缺少 elkjs 0.9.3 构建所需的 ELK 源码。可将[重建验证使用的 ELK 修订](https://github.com/eclipse-elk/elk/tree/9bc93474e1dc649450e8c97abb45d16b7c88e35b)检出到与 `elkjs/` 同级的 `elk/`，在 `elkjs/` 下用 JDK 17 和 Gradle 7.2 执行 `gradle -I ../elkjs.init.gradle lib`，其中[初始化脚本](scripts/sources/elkjs.init.gradle)放在两个目录的上一级。
 
 ## 构建与发布
 

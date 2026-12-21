@@ -58,11 +58,26 @@ export function patchList(text) {
   return patches;
 }
 
-export function checkFFmpegConfig(text) {
+export function checkFFmpegConfig(text, components) {
   assert.match(text, /^#define FFMPEG_LICENSE "LGPL version 2\.1 or later"\s*$/m);
   for (const option of ['GPL', 'VERSION3', 'NONFREE']) {
     assert.match(text, new RegExp(`^#define CONFIG_${option} 0\\s*$`, 'm'));
   }
+  for (const codec of ['H264', 'AAC']) {
+    assert.match(components, new RegExp(`^#define CONFIG_${codec}_DECODER 1\\s*$`, 'm'),
+      `Windows FFmpeg 未启用 ${codec} 解码器`);
+  }
+}
+
+export function elkSourceSpec(version, gitHead, gradle) {
+  assert.ok(version === '0.9.3' && gitHead === 'a8304cf79fde75bc2ab1a89d28320f53f8637436',
+    `请核实 elkjs ${version} 对应的 ELK 修订`);
+  const sources = [...gradle.matchAll(/"\$\{elkRepo\}\/(plugins\/org\.eclipse\.elk\.[a-z.]+\/src)"/g)].map(m => m[1]);
+  assert.equal(new Set(sources).size, 11, 'elkjs 的 ELK 源码目录不完整');
+  return {
+    commit: '9bc93474e1dc649450e8c97abb45d16b7c88e35b',
+    paths: ['LICENSE.md', 'NOTICE.md', 'README.md', ...sources]
+  };
 }
 
 async function retry(task) {
@@ -112,7 +127,7 @@ async function npmSource(root, { name, version, integrity }) {
   const dir = join(root, name);
   const paths = chardet
     ? ['LICENSE', 'CONTRIBUTORS', 'index.js', 'index.d.ts', 'scripts', 'package-lock.json']
-    : ['LICENSE.md', 'typings', 'build.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '.babelrc', 'lib/elk-worker.js'];
+    : ['LICENSE.md', 'typings', 'test/mocha', 'build.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '.babelrc', 'lib/elk-worker.js'];
   const file = chardet ? 'dist/jschardet.min.js' : 'lib/elk.bundled.js';
   const archive = await download(`${registry}/-/${name}-${version}.tgz`);
   assert.equal('sha512-' + createHash('sha512').update(archive).digest('base64'), integrity);
@@ -123,7 +138,15 @@ async function npmSource(root, { name, version, integrity }) {
   const { stdout } = await run('tar', ['-xzOf', tarball, `package/${file}`],
     { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 });
   assert.ok(stdout.equals(readFileSync(join(dir, file))), `${file} 与锁定版本不一致`);
-  return { version, url: `${repo}/tree/${meta.gitHead}`, integrity };
+  const info = { version, url: `${repo}/tree/${meta.gitHead}`, integrity };
+  if (!chardet) {
+    const elk = `${github}/eclipse-elk/elk`;
+    const { commit, paths } = elkSourceSpec(version, meta.gitHead, read(join(dir, 'build.gradle')));
+    await checkout(join(root, 'elk'), elk, commit, paths);
+    copyFileSync(join(import.meta.dirname, 'elkjs.init.gradle'), join(root, 'elkjs.init.gradle'));
+    info.elkUrl = `${elk}/tree/${commit}`;
+  }
+  return info;
 }
 
 async function fishSource(root, vscode) {
@@ -177,8 +200,9 @@ async function ffmpegSource(root, electron) {
   const branding = read(join(dir, 'build/args/all.gn')).match(/^ffmpeg_branding\s*=\s*"(\w+)"/m)?.[1];
   assert.ok(branding && /^is_component_ffmpeg\s*=\s*true/m.test(read(join(dir, 'build/args/release.gn'))),
     '请核查 Electron 的 FFmpeg 链接方式和编解码配置');
-  const config = `chromium/config/${branding}/win/x64/config.h`;
-  checkFFmpegConfig(read(join(ffmpeg, config)));
+  const configDir = `chromium/config/${branding}/win/x64`;
+  const config = `${configDir}/config.h`;
+  checkFFmpegConfig(read(join(ffmpeg, config)), read(join(ffmpeg, configDir, 'config_components.h')));
   return { electron, electronUrl: `${repo}/tree/${head}`, chromium, chromiumUrl: src,
     url: `${origin}/+/${hash}`, patches, config, tree: await git(ffmpeg, 'write-tree') };
 }
@@ -219,9 +243,10 @@ async function collect() {
       return task.value;
     });
     const info = { tag, build, commit, ffmpeg, fish, jschardet, elkjs };
-    for (const dir of ['electron', 'ffmpeg', 'fish/registered', 'fish/version', 'jschardet', 'elkjs']) {
+    for (const dir of ['electron', 'ffmpeg', 'fish/registered', 'fish/version', 'jschardet', 'elkjs', 'elk']) {
       rmSync(join(root, dir, '.git'), { recursive: true });
     }
+    copyFileSync(join(import.meta.dirname, '../../LICENSE'), join(root, 'LICENSE'));
     writeFileSync(join(root, 'sources.json'), JSON.stringify(info, null, 2) + '\n');
     writeFileSync(join(root, 'README.md'), instructions(info));
     writeFileSync(join(root, 'SHA256SUMS'), checksums(root));

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+
+const license = readFileSync('LICENSE', 'utf8');
 
 function asar(files, payload = '') {
   const json = Buffer.from(JSON.stringify({ files }));
@@ -31,7 +33,7 @@ function fixture(root, stage) {
   if (stage === 'windows' || stage === 'reh') {
     const prefix = stage === 'windows' ? 'resources/app/' : '';
     write(prefix + 'LICENSE.txt', 'MIT License');
-    write(prefix + 'ThirdPartyNotices.txt', 'ThirdPartyNoticeText.txt spdlog original ripgrep jschardet elkjs ' +
+    write(prefix + 'ThirdPartyNotices.txt', license + 'ThirdPartyNoticeText.txt spdlog original ripgrep jschardet elkjs ' +
       'Open Remote - SSH ffmpeg.dll /releases/download/v1.151.1-r3/code-oss-sources.tar.gz');
     if (stage === 'reh') write('LICENSE.node.txt');
   }
@@ -70,11 +72,13 @@ test('检查发行文件时允许通用 API、外部安装的扩展和第三方�
   check(/node-compile-cache/, /宿主入口/, /启动命令/, /扩展清单/);
 });
 
-test('完整分发包缺少对应修订的源码地址时停止发布', () => {
+test('完整分发包检查本发行版许可和对应修订的源码地址', () => {
   using dir = mkdtempDisposableSync(join(tmpdir(), 'code-oss-notice-'));
   const { write, check } = fixture(dir.path, 'reh');
-  write('ThirdPartyNotices.txt', 'ThirdPartyNoticeText.txt spdlog original ripgrep jschardet elkjs ' +
-    '/releases/download/v1.151.1-r2/code-oss-sources.tar.gz');
+  const notices = readFileSync(join(dir.path, 'ThirdPartyNotices.txt'), 'utf8');
+  write('ThirdPartyNotices.txt', notices.replace(license, ''));
+  check(/缺少本发行版的 MIT 许可/);
+  write('ThirdPartyNotices.txt', notices.replace('v1.151.1-r3', 'v1.151.1-r2'));
   check(/第三方声明缺少.*v1.151.1-r3/);
 });
 

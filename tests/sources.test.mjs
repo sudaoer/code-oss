@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkFFmpegConfig, checksums, dependencies, dependencyRevision, patchList, workspaceLock } from '../scripts/sources/collect.mjs';
+import { checkFFmpegConfig, checksums, dependencies, dependencyRevision, elkSourceSpec, patchList, workspaceLock } from '../scripts/sources/collect.mjs';
 
 const integrity = 'sha512-' + createHash('sha512').update('source').digest('base64');
 
@@ -57,17 +57,35 @@ test('FFmpeg 只按 Electron 声明顺序应用补丁', () => {
   }
 });
 
-test('核对 FFmpeg 的许可声明及对应配置开关', () => {
+test('按 elkjs 发布提交锁定 ELK 源码及许可，升级时重新核实', () => {
+  const head = 'a8304cf79fde75bc2ab1a89d28320f53f8637436';
+  const paths = ['core', 'graph', 'graph.json', 'alg.common', 'alg.disco', 'alg.force',
+    'alg.layered', 'alg.mrtree', 'alg.rectpacking', 'alg.radial', 'alg.spore']
+    .map(name => `plugins/org.eclipse.elk.${name}/src`);
+  const gradle = paths.map(path => '"${elkRepo}/' + path + '"').join(',\n');
+  const spec = elkSourceSpec('0.9.3', head, gradle);
+  assert.equal(spec.commit, '9bc93474e1dc649450e8c97abb45d16b7c88e35b');
+  assert.deepEqual(spec.paths, ['LICENSE.md', 'NOTICE.md', 'README.md', ...paths]);
+  assert.throws(() => elkSourceSpec('0.9.4', head, gradle), /ELK 修订/);
+  assert.throws(() => elkSourceSpec('0.9.3', 'a'.repeat(40), gradle), /ELK 修订/);
+  assert.throws(() => elkSourceSpec('0.9.3', head, gradle.replace('alg.common', 'core')), /源码目录/);
+});
+
+test('核对 FFmpeg 的许可声明和 H.264、AAC 解码配置', () => {
   const text = `#define FFMPEG_LICENSE "LGPL version 2.1 or later"
 #define CONFIG_GPL 0
 #define CONFIG_NONFREE 0
 #define CONFIG_VERSION3 0
 `;
-  checkFFmpegConfig(text);
+  const components = '#define CONFIG_H264_DECODER 1\n#define CONFIG_AAC_DECODER 1\n';
+  checkFFmpegConfig(text, components);
   for (const name of ['GPL', 'NONFREE', 'VERSION3']) {
-    assert.throws(() => checkFFmpegConfig(text.replace(`CONFIG_${name} 0`, `CONFIG_${name} 1`)));
+    assert.throws(() => checkFFmpegConfig(text.replace(`CONFIG_${name} 0`, `CONFIG_${name} 1`), components));
   }
-  assert.throws(() => checkFFmpegConfig(text.replace('LGPL', 'GPL')));
+  assert.throws(() => checkFFmpegConfig(text.replace('LGPL', 'GPL'), components));
+  for (const codec of ['H264', 'AAC']) {
+    assert.throws(() => checkFFmpegConfig(text, components.replace(`${codec}_DECODER 1`, `${codec}_DECODER 0`)), new RegExp(codec));
+  }
 });
 
 test('对源码按相对路径提供校验值并阻止附带预编译工具', t => {

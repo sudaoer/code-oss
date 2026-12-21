@@ -139,6 +139,8 @@ if (windows || stage === 'reh') {
   const license = join(root, app, 'LICENSE.txt');
   assert.match(readFileSync(license, 'utf8'), /MIT License/);
   const notices = readFileSync(join(root, app, 'ThirdPartyNotices.txt'), 'utf8');
+  assert(notices.includes(readFileSync(join(import.meta.dirname, '../LICENSE'), 'utf8').trim()),
+    '第三方声明缺少本发行版的 MIT 许可');
   const expected = [
     'ThirdPartyNoticeText.txt', 'spdlog original ', 'ripgrep ', 'jschardet ', 'elkjs ',
     process.env.RELEASE_TAG ? `/releases/download/${process.env.RELEASE_TAG}/code-oss-sources.tar.gz` : '/code-oss-sources.tar.gz'
