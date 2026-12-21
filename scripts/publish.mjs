@@ -6,7 +6,8 @@ import { api, buildId, compare, gh, pages, releasePattern, summary, upstreamTag 
 
 const windows = 'code-oss-win32-x64.zip';
 const server = 'code-oss-reh-linux-riscv64.tar.gz';
-const files = [windows, server, 'build-info.json'];
+const sources = 'code-oss-sources.tar.gz';
+const files = [windows, server, sources, 'build-info.json'];
 
 export function isLatest(tag, releases) {
   const [, version, revision] = tag.match(releasePattern);
@@ -65,7 +66,7 @@ export function elapsed(availableAt, run, publishedAt) {
 }
 
 function verifyPackages(info) {
-  for (const [file, receipt] of [[windows, 'windows.sha256'], [server, 'server.sha256']]) {
+  for (const [file, receipt] of [[windows, 'windows.sha256'], [server, 'server.sha256'], [sources, 'sources.sha256']]) {
     checkReceipt(readFileSync(receipt, 'utf8'), file, digest(file));
   }
   const client = readJson('unzip', '-p', windows, 'resources/app/product.json');
@@ -74,7 +75,15 @@ function verifyPackages(info) {
     assert.equal(product.commit, info.buildId);
     assert.equal(product.version, info.version);
     assert.equal(product.serverApplicationName, 'code-server-oss');
+    assert.ok(!product.defaultChatAgent?.extensionId && !product.defaultChatAgent?.chatExtensionId);
+    assert.equal(product.copilotVersions, undefined);
   }
+  const sourceInfo = readJson('tar', '-xzOf', sources, 'code-oss-sources/sources.json');
+  const app = readJson('unzip', '-p', windows, 'resources/app/package.json');
+  assert.equal(sourceInfo.tag, info.tag);
+  assert.equal(sourceInfo.commit, info.commit);
+  assert.equal(sourceInfo.build, info.buildId);
+  assert.equal(sourceInfo.ffmpeg.electron, app.nativeBuild.target);
   assert.equal(client.serverDownloadUrlTemplate,
     `https://github.com/${info.repository}/releases/download/${info.tag}/code-oss-reh-\${os}-\${arch}.tar.gz`);
   const manifest = readJson('tar', '-xzOf', server, 'code-oss-reh-linux-riscv64/package.json');
@@ -110,6 +119,7 @@ function publish() {
     `基于 [Code - OSS ${info.version}](https://github.com/microsoft/vscode/commit/${info.commit}) 的非官方配套构建。`,
     `下载 \`${windows}\`，解压并运行 \`Code - OSS.exe\`。选择主机后，Windows 默认通过本机 OpenSSH 和 SCP 自动传送并安装本版 Linux riscv64 服务端。`,
     `远端使用 Node.js ${runtime}，面向 RV64GC 和 glibc。默认扩展源为 Open VSX。`,
+    `本发行版不含内置 Copilot 扩展、SDK 或 CLI。第三方许可见客户端的 \`resources/app/ThirdPartyNotices.txt\` 和服务端的 \`ThirdPartyNotices.txt\`。FFmpeg、jschardet、elkjs 和 fish 相关源码及说明见 \`${sources}\`。`,
     `已通过 [Windows 客户端和禁用 RVV 的 QEMU 测试](${run.html_url})。两端构建标识为 \`${info.buildId}\`。`,
     `${info.timeSource}为 ${info.availableAt}。下载包可用 \`SHA256SUMS\` 核验。`,
     marker

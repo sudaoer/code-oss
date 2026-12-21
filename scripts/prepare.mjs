@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { omitCopilot } from './omit-copilot.mjs';
 
-const [root, version, tag, repository] = process.argv.slice(2);
+const [root, version, tag, repository, role] = process.argv.slice(2);
 const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'));
 if (!/^\d+\.\d+\.\d+$/.test(version) || read('package.json').version !== version ||
     !/^v\d+\.\d+\.\d+-r[1-9]\d*$/.test(tag) || !tag.startsWith(`v${version}-r`) ||
@@ -11,6 +12,9 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || read('package.json').version !== version
 }
 
 const product = read('product.json');
+const native = role === 'native';
+omitCopilot(root, product, native);
+if (native) process.exit(0);
 product.quality = 'stable';
 product.serverDownloadUrlTemplate =
   `https://github.com/${repository}/releases/download/${tag}/code-oss-reh-\${os}-\${arch}.tar.gz`;

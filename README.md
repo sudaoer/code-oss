@@ -28,7 +28,13 @@ Get-FileHash -Algorithm SHA256 .\code-oss-win32-x64.zip
 
 - 远端面向 RV64GC 和 glibc，无需 RVV。1.151.1 包使用的最高版本符号为 `GLIBC_2.38` 和 `GLIBCXX_3.4.32`。已验证 Ubuntu 24.04 riscv64 虚拟机和 K3 的 Bianbu 4.0.9。
 - 远端 Node.js 使用 [RISC-V 社区构建](https://unofficial-builds.nodejs.org/)。上游指定的 24.22.3 在 RISC-V 上有[已知的运行时故障](https://github.com/nodejs/node/issues/67940)，此版本改用 24.23.0，服务端用标量 HTTP 解析器。
-- 当前上游 Copilot SDK 没有适用的 Linux riscv64 原生运行时。依赖它的远端功能不可用。
+- 从 `v1.151.1-r3` 起，两端不再内置 GitHub Copilot 扩展、SDK、CLI 和专用 API。默认隐藏内置 Copilot 功能，保留 GitHub 和 Microsoft 身份验证扩展。升级不会删除用户自行安装的扩展。
+
+## 源码与许可
+
+Windows ZIP 根目录的 `LICENSE` 和 `LICENSES.chromium.html` 分别属于 Electron 和 Chromium。Code - OSS 的 MIT 许可和第三方声明位于 `resources/app/LICENSE.txt`、`resources/app/ThirdPartyNotices.txt`。Linux 服务端将这两个文本放在顶层，另附 `LICENSE.node.txt`。扩展目录内的独立许可和声明同样适用。
+
+每个新版发布页的 `code-oss-sources.tar.gz` 提供 FFmpeg 及 Electron 补丁、jschardet、elkjs、fish 帮助资料和相关构建说明。解压后查看 `README.md`、`sources.json` 和逐文件校验值。编辑器来源见同版 `build-info.json` 的 `commit`，本仓库的构建代码对应 `downstream`。
 
 ## 构建与发布
 
@@ -37,9 +43,11 @@ Get-FileHash -Algorithm SHA256 .\code-oss-win32-x64.zip
 | 工作流 | 用途 |
 | --- | --- |
 | [跟踪上游稳定版](https://github.com/sudaoer/code-oss/actions/workflows/watch.yml) | 每 20 分钟安排一次检查，实际运行可能受 GitHub 排队影响。失败时在摘要查看阶段和日志，填入 `retry_version` 可重试指定版本。 |
-| [配套构建](https://github.com/sudaoer/code-oss/actions/workflows/build.yml) | 锁定源码后并行编译 Windows 客户端、远端扩展宿主和 RISC-V 原生模块。两端分别在 Windows 和关闭 RVV 的 QEMU 内测试。手动运行默认仅生成候选包。 |
+| [配套构建](https://github.com/sudaoer/code-oss/actions/workflows/build.yml) | 锁定源码后并行构建 Windows 客户端、远端扩展宿主、RISC-V 原生模块和开源组件源码包。两端分别在 Windows 和关闭 RVV 的 QEMU 内测试。手动运行默认仅生成候选包。 |
 | [发布配套版本](https://github.com/sudaoer/code-oss/actions/workflows/publish.yml) | 自动跟版在两端通过后触发。手动发布时填入成功构建的 `build_run`。校验两端版本、下载地址和测试摘要，在同一份草稿中核对上传文件后公开。 |
 
 标签形如 `v1.151.1-r1`。同版重新发行时递增 `revision`。补发旧版不会覆盖最新版指向。每版提供 `build-info.json` 和 `SHA256SUMS`。
+
+构建前在临时检出目录中移除 Copilot 工作区及专用依赖，沿 pnpm 锁文件保留其他工作区仍引用的包，再用 `--frozen-lockfile` 安装。构建时从生产依赖、esbuild 实际输入、上游许可补充规则和原生组件收集声明。若遇到无法识别的上游入口、缺少许可正文或产物仍含 Copilot 运行依赖，工作流会停止并报告具体位置。下游脚本测试使用 Node.js 24，依次执行 `npm ci --ignore-scripts` 和 `npm test`。
 
 首版和关键变更另做 K3 实机验收。将配套 ZIP 和服务端 tar.gz 放入 `dist`，在 Windows 项目根目录执行 `node scripts/k3/test.mjs k3`。将旧版配套包放入 `dist/previous` 后加 `--upgrade` 验证升级与回退。发布后加 `--published` 使用实际下载地址。测试使用独立的用户配置和远端临时目录。详细验收范围见[首版需求](REQUIREMENTS.md)。

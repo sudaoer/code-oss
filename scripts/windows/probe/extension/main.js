@@ -10,6 +10,14 @@ exports.activate = async function () {
   try {
     assert.equal(process.platform, 'win32');
     assert.equal(process.arch, 'x64');
+    for (const id of ['github.copilot', 'github.copilot-chat']) {
+      assert.equal(vscode.extensions.getExtension(id), undefined, id);
+    }
+    assert.ok(vscode.extensions.getExtension('vscode.github-authentication'));
+    assert.ok(vscode.extensions.getExtension('vscode.microsoft-authentication'));
+    const chat = vscode.workspace.getConfiguration('chat');
+    assert.equal(chat.get('disableAIFeatures'), true);
+    assert.equal(chat.get('copilotCliCommand.enabled'), false);
     const ssh = vscode.extensions.getExtension('jeanp413.open-remote-ssh');
     assert.ok(ssh, '未发现 Open Remote - SSH');
     assert.equal(ssh.extensionPath.toLowerCase(), path.join(vscode.env.appRoot, 'extensions', ssh.id).toLowerCase());

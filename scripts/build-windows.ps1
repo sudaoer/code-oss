@@ -18,10 +18,15 @@ if (!(Get-Command signtool.exe -ErrorAction SilentlyContinue)) {
     if (!$tool) { throw 'Windows SDK 中缺少 signtool.exe' }
     $env:PATH = "$($tool.DirectoryName);$env:PATH"
 }
+$env:OSS_BUNDLES = (New-Item -ItemType Directory -Path '.work/bundles' -Force).FullName
+$nodeOptions = $env:NODE_OPTIONS
+$hook = "$PSScriptRoot/notices/esbuild.cjs".Replace('\', '/')
 Push-Location -LiteralPath $source
 try {
+    $env:NODE_OPTIONS = $nodeOptions + ' --require="' + $hook + '"'
     pnpm.cmd run gulp vscode-win32-x64-min
 } finally {
+    $env:NODE_OPTIONS = $nodeOptions
     Pop-Location
 }
 
@@ -42,6 +47,11 @@ $settings = $manifest.contributes.configuration.properties
 $settings['remote.SSH.connectionBackend'].default = 'native'
 $settings['remote.SSH.localServerDownload'].default = 'always'
 $manifest | ConvertTo-Json -Depth 100 -Compress | Set-Content -LiteralPath "$ssh/package.json" -Encoding utf8NoBOM
+
+& "$PSScriptRoot/windows/electron.ps1" $source $package
+node scripts/native/notices.mjs --modules "$source/node_modules"
+node scripts/notices.mjs windows $app
+node scripts/verify-distribution.mjs windows $package
 
 $dist = New-Item -ItemType Directory -Path 'dist' -Force
 $zip = [IO.File]::Create((Join-Path $dist.FullName 'code-oss-win32-x64.zip'))

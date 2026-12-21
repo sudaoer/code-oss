@@ -6,58 +6,18 @@ diff --git a/build/gulpfile.reh.ts b/build/gulpfile.reh.ts
  	{ platform: 'linux', arch: 'arm64' },
 +	{ platform: 'linux', arch: 'riscv64' },
  	{ platform: 'alpine', arch: 'arm64' },
-@@ -348,26 +349,30 @@
+@@ -348,3 +349,5 @@
  		const license = gulp.src(['remote/LICENSE'], { base: 'remote', allowEmpty: true });
-
--		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
--
--		const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
--		const dependenciesSrc = productionDependencies.map(d => path.relative(REPO_ROOT, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`]).flat();
--		const cleanedDeps = gulp.src(dependenciesSrc, { base: 'remote', dot: true })
--			.pipe(toPackagedLayout(productionDependencies))
--			// filter out unnecessary files, no source maps in server build
--			.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
--			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.moduleignore')))
--			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
--		ensureCopilotPlatformPackage(platform, arch, 'remote/node_modules');
--		const copilotRuntimePrebuilds = gulp.src(getCopilotRuntimePrebuildFiles(platform, arch, 'remote/node_modules'), { base: 'remote', dot: true, allowEmpty: true });
--		const deps = merge(cleanedDeps, copilotRuntimePrebuilds)
--			.pipe(filter(getCopilotExcludeFilter(platform, arch)))
--			.pipe(filter(getCopilotTgrepExcludeFilter(platform, arch)))
--			.pipe(filter(getRipgrepExcludeFilter(platform, arch)))
--			.pipe(jsFilter)
--			.pipe(util.stripSourceMappingURL())
--			.pipe(jsFilter.restore);
--
--		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
--		const node = gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
+ 
 +		const runtime: NodeJS.ReadableStream[] = [];
 +		if (arch !== 'riscv64') {
-+			const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
-+
-+			const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
-+			const dependenciesSrc = productionDependencies.map(d => path.relative(REPO_ROOT, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`]).flat();
-+			const cleanedDeps = gulp.src(dependenciesSrc, { base: 'remote', dot: true })
-+				.pipe(toPackagedLayout(productionDependencies))
-+				// filter out unnecessary files, no source maps in server build
-+				.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
-+				.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.moduleignore')))
-+				.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
-+			ensureCopilotPlatformPackage(platform, arch, 'remote/node_modules');
-+			const copilotRuntimePrebuilds = gulp.src(getCopilotRuntimePrebuildFiles(platform, arch, 'remote/node_modules'), { base: 'remote', dot: true, allowEmpty: true });
-+			const deps = merge(cleanedDeps, copilotRuntimePrebuilds)
-+				.pipe(filter(getCopilotExcludeFilter(platform, arch)))
-+				.pipe(filter(getCopilotTgrepExcludeFilter(platform, arch)))
-+				.pipe(filter(getRipgrepExcludeFilter(platform, arch)))
-+				.pipe(jsFilter)
-+				.pipe(util.stripSourceMappingURL())
-+				.pipe(jsFilter.restore);
-+
-+			const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
-+			const node = gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
+ 		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
+@@ -370,4 +373,6 @@
+ 		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
+ 		const node = gulp.src(`${nodePath}/**`, { base: nodePath, dot: true });
 +			runtime.push(deps, node);
 +		}
-
+ 
  		let web: NodeJS.ReadWriteStream[] = [];
 @@ -387,4 +392,3 @@
  			sources,

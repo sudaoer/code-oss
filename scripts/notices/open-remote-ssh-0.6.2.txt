@@ -1,0 +1,621 @@
+Open Remote - SSH 0.6.2 第三方软件声明
+https://github.com/jeanp413/open-remote-ssh/releases/tag/v0.6.2
+
+共用许可条款的组件在同一节中列出，每一节末尾附相应条款。
+
+---------------------------------------------------------
+
+@zokugun/is-it-type 0.8.1 - MIT
+https://www.npmjs.com/package/@zokugun/is-it-type/v/0.8.1
+Copyright (c) 2025-present Baptiste Augrain
+
+array-buffer-byte-length 1.0.2 - MIT
+https://www.npmjs.com/package/array-buffer-byte-length/v/1.0.2
+Copyright (c) 2023 Inspect JS
+
+asn1 0.2.6 - MIT
+https://www.npmjs.com/package/asn1/v/0.2.6
+Copyright (c) 2011 Mark Cavage, All rights reserved.
+Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
+
+async-function 1.0.0 - MIT
+https://www.npmjs.com/package/async-function/v/1.0.0
+Copyright (c) 2016 EduardoRFS
+
+available-typed-arrays 1.0.7 - MIT
+https://www.npmjs.com/package/available-typed-arrays/v/1.0.7
+Copyright (c) 2020 Inspect JS
+
+balanced-match 4.0.3 - MIT
+https://www.npmjs.com/package/balanced-match/v/4.0.3
+Original code Copyright Julian Gruber <julian@juliangruber.com>
+
+Port to TypeScript Copyright Isaac Z. Schlueter <i@izs.me>
+
+binary 0.3.0 - MIT
+https://www.npmjs.com/package/binary/v/0.3.0
+作者 James Halliday <mail@substack.net> (http://substack.net)
+
+brace-expansion 5.0.2 - MIT
+https://www.npmjs.com/package/brace-expansion/v/5.0.2
+Copyright Julian Gruber <julian@juliangruber.com>
+
+TypeScript port Copyright Isaac Z. Schlueter <i@izs.me>
+
+buffers 0.1.1 - MIT/X11
+https://www.npmjs.com/package/buffers/v/0.1.1
+https://github.com/bitpay/node-buffers/commit/1b745ee35d33eb166e15ef1866073a07c6d7de87
+作者 James Halliday <mail@substack.net> (http://substack.net)
+
+call-bind 1.0.9 - MIT
+https://www.npmjs.com/package/call-bind/v/1.0.9
+Copyright (c) 2020 Jordan Harband
+
+call-bind-apply-helpers 1.0.2 - MIT
+https://www.npmjs.com/package/call-bind-apply-helpers/v/1.0.2
+Copyright (c) 2024 Jordan Harband
+
+call-bound 1.0.4 - MIT
+https://www.npmjs.com/package/call-bound/v/1.0.4
+Copyright (c) 2024 Jordan Harband
+
+chainsaw 0.1.0 - MIT/X11
+https://www.npmjs.com/package/chainsaw/v/0.1.0
+作者 James Halliday <mail@substack.net> (http://substack.net)
+
+define-data-property 1.1.4 - MIT
+https://www.npmjs.com/package/define-data-property/v/1.1.4
+Copyright (c) 2023 Jordan Harband
+
+define-properties 1.2.1 - MIT
+https://www.npmjs.com/package/define-properties/v/1.2.1
+Copyright (C) 2015 Jordan Harband
+
+dunder-proto 1.0.1 - MIT
+https://www.npmjs.com/package/dunder-proto/v/1.0.1
+Copyright (c) 2024 ECMAScript Shims
+
+es-abstract 1.24.2 - MIT
+https://www.npmjs.com/package/es-abstract/v/1.24.2
+Copyright (C) 2015 Jordan Harband
+
+es-abstract-get 1.0.0 - MIT
+https://www.npmjs.com/package/es-abstract-get/v/1.0.0
+Copyright (c) 2026 Jordan Harband
+
+es-define-property 1.0.1 - MIT
+https://www.npmjs.com/package/es-define-property/v/1.0.1
+Copyright (c) 2024 Jordan Harband
+
+es-errors 1.3.0 - MIT
+https://www.npmjs.com/package/es-errors/v/1.3.0
+Copyright (c) 2024 Jordan Harband
+
+es-object-atoms 1.1.2 - MIT
+https://www.npmjs.com/package/es-object-atoms/v/1.1.2
+Copyright (c) 2024 Jordan Harband
+
+es-to-primitive 1.3.4 - MIT
+https://www.npmjs.com/package/es-to-primitive/v/1.3.4
+Copyright (c) 2015 Jordan Harband
+
+for-each 0.3.5 - MIT
+https://www.npmjs.com/package/for-each/v/0.3.5
+Copyright (c) 2012 Raynos.
+
+function-bind 1.1.2 - MIT
+https://www.npmjs.com/package/function-bind/v/1.1.2
+Copyright (c) 2013 Raynos.
+
+function.prototype.name 1.2.0 - MIT
+https://www.npmjs.com/package/function.prototype.name/v/1.2.0
+Copyright (c) 2016 Jordan Harband
+
+functions-have-names 1.2.3 - MIT
+https://www.npmjs.com/package/functions-have-names/v/1.2.3
+Copyright (c) 2019 Jordan Harband
+
+generator-function 2.0.1 - MIT
+https://www.npmjs.com/package/generator-function/v/2.0.1
+Copyright (c) 2015 Tiancheng “Timothy” Gu
+
+get-intrinsic 1.3.0 - MIT
+https://www.npmjs.com/package/get-intrinsic/v/1.3.0
+Copyright (c) 2020 Jordan Harband
+
+get-proto 1.0.1 - MIT
+https://www.npmjs.com/package/get-proto/v/1.0.1
+Copyright (c) 2025 Jordan Harband
+
+gopd 1.2.0 - MIT
+https://www.npmjs.com/package/gopd/v/1.2.0
+Copyright (c) 2022 Jordan Harband
+
+has-bigints 1.1.0 - MIT
+https://www.npmjs.com/package/has-bigints/v/1.1.0
+Copyright (c) 2019 Jordan Harband
+
+has-property-descriptors 1.0.2 - MIT
+https://www.npmjs.com/package/has-property-descriptors/v/1.0.2
+Copyright (c) 2022 Inspect JS
+
+has-symbols 1.1.0 - MIT
+https://www.npmjs.com/package/has-symbols/v/1.1.0
+Copyright (c) 2016 Jordan Harband
+
+has-tostringtag 1.0.2 - MIT
+https://www.npmjs.com/package/has-tostringtag/v/1.0.2
+Copyright (c) 2021 Inspect JS
+
+hasown 2.0.4 - MIT
+https://www.npmjs.com/package/hasown/v/2.0.4
+Copyright (c) Jordan Harband and contributors
+
+ip-address 10.7.4 - MIT
+https://www.npmjs.com/package/ip-address/v/10.7.4
+Copyright (C) 2011 by Beau Gunderson
+
+is-array-buffer 3.0.5 - MIT
+https://www.npmjs.com/package/is-array-buffer/v/3.0.5
+Copyright (c) 2015 Chen Gengyuan, Inspect JS
+
+is-async-function 2.1.1 - MIT
+https://www.npmjs.com/package/is-async-function/v/2.1.1
+Copyright (c) 2021 Jordan Harband
+
+is-bigint 1.1.0 - MIT
+https://www.npmjs.com/package/is-bigint/v/1.1.0
+Copyright (c) 2018 Jordan Harband
+
+is-boolean-object 1.2.2 - MIT
+https://www.npmjs.com/package/is-boolean-object/v/1.2.2
+Copyright (c) 2015 Jordan Harband
+
+is-callable 1.2.7 - MIT
+https://www.npmjs.com/package/is-callable/v/1.2.7
+Copyright (c) 2015 Jordan Harband
+
+is-date-object 1.1.0 - MIT
+https://www.npmjs.com/package/is-date-object/v/1.1.0
+Copyright (c) 2015 Jordan Harband
+
+is-document.all 1.0.0 - MIT
+https://www.npmjs.com/package/is-document.all/v/1.0.0
+Copyright (c) 2026 Inspect JS
+
+is-finalizationregistry 1.1.1 - MIT
+https://www.npmjs.com/package/is-finalizationregistry/v/1.1.1
+Copyright (c) 2020 Inspect JS
+
+is-generator-function 1.1.2 - MIT
+https://www.npmjs.com/package/is-generator-function/v/1.1.2
+Copyright (c) 2014 Jordan Harband
+
+is-map 2.0.3 - MIT
+https://www.npmjs.com/package/is-map/v/2.0.3
+Copyright (c) 2019 Inspect JS
+
+is-number-object 1.1.1 - MIT
+https://www.npmjs.com/package/is-number-object/v/1.1.1
+Copyright (c) 2015 Jordan Harband
+
+is-regex 1.2.1 - MIT
+https://www.npmjs.com/package/is-regex/v/1.2.1
+Copyright (c) 2014 Jordan Harband
+
+is-set 2.0.3 - MIT
+https://www.npmjs.com/package/is-set/v/2.0.3
+Copyright (c) 2019 Inspect JS
+
+is-shared-array-buffer 1.0.4 - MIT
+https://www.npmjs.com/package/is-shared-array-buffer/v/1.0.4
+Copyright (c) 2021 Inspect JS
+
+is-string 1.1.1 - MIT
+https://www.npmjs.com/package/is-string/v/1.1.1
+Copyright (c) 2015 Jordan Harband
+
+is-symbol 1.1.1 - MIT
+https://www.npmjs.com/package/is-symbol/v/1.1.1
+Copyright (c) 2015 Jordan Harband
+
+is-typed-array 1.1.15 - MIT
+https://www.npmjs.com/package/is-typed-array/v/1.1.15
+Copyright (c) 2015 Jordan Harband
+
+is-weakmap 2.0.2 - MIT
+https://www.npmjs.com/package/is-weakmap/v/2.0.2
+Copyright (c) 2019 Inspect JS
+
+is-weakref 1.1.1 - MIT
+https://www.npmjs.com/package/is-weakref/v/1.1.1
+Copyright (c) 2020 Inspect JS
+
+is-weakset 2.0.4 - MIT
+https://www.npmjs.com/package/is-weakset/v/2.0.4
+Copyright (c) 2019 Inspect JS
+
+isarray 2.0.5 - MIT
+https://www.npmjs.com/package/isarray/v/2.0.5
+Copyright (c) 2013 Julian Gruber <julian@juliangruber.com>
+
+math-intrinsics 1.1.0 - MIT
+https://www.npmjs.com/package/math-intrinsics/v/1.1.0
+Copyright (c) 2024 ECMAScript Shims
+
+object-inspect 1.13.4 - MIT
+https://www.npmjs.com/package/object-inspect/v/1.13.4
+Copyright (c) 2013 James Halliday
+
+object-keys 1.1.1 - MIT
+https://www.npmjs.com/package/object-keys/v/1.1.1
+Copyright (C) 2013 Jordan Harband
+
+possible-typed-array-names 1.1.0 - MIT
+https://www.npmjs.com/package/possible-typed-array-names/v/1.1.0
+Copyright (c) 2024 Jordan Harband
+
+reflect.getprototypeof 1.0.10 - MIT
+https://www.npmjs.com/package/reflect.getprototypeof/v/1.0.10
+Copyright (c) 2021 ECMAScript Shims
+
+safe-array-concat 1.1.4 - MIT
+https://www.npmjs.com/package/safe-array-concat/v/1.1.4
+Copyright (c) 2023 Jordan Harband
+
+safe-regex-test 1.1.0 - MIT
+https://www.npmjs.com/package/safe-regex-test/v/1.1.0
+Copyright (c) 2022 Jordan Harband
+
+safer-buffer 2.1.2 - MIT
+https://www.npmjs.com/package/safer-buffer/v/2.1.2
+Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
+
+set-function-length 1.2.2 - MIT
+https://www.npmjs.com/package/set-function-length/v/1.2.2
+Copyright (c) Jordan Harband and contributors
+
+simple-socks 3.6.0 - MIT
+https://www.npmjs.com/package/simple-socks/v/3.6.0
+作者 https://github.com/brozeph
+贡献者 https://github.com/pronskiy、https://github.com/fabiensk、https://github.com/lanius-collaris、https://github.com/adsr
+
+smart-buffer 4.2.0 - MIT
+https://www.npmjs.com/package/smart-buffer/v/4.2.0
+Copyright (c) 2013-2017 Josh Glazebrook
+
+socks 2.8.10 - MIT
+https://www.npmjs.com/package/socks/v/2.8.10
+Copyright (c) 2013 Josh Glazebrook
+
+ssh-config 5.3.0 - MIT
+https://www.npmjs.com/package/ssh-config/v/5.3.0
+Copyright (c) 2017 Chen Yangjian
+
+ssh2 1.14.0 - MIT
+https://github.com/jeanp413/ssh2/tree/a169f627213aa663e0aa2fd2f0ef5c8931890c26
+Copyright Brian White. All rights reserved.
+
+string.prototype.trim 1.2.11 - MIT
+https://www.npmjs.com/package/string.prototype.trim/v/1.2.11
+Copyright (c) 2015 Jordan Harband
+
+traverse 0.3.10 - MIT
+https://www.npmjs.com/package/traverse/v/0.3.10
+Copyright (c) 2010 James Halliday and contributors
+
+typed-array-buffer 1.0.3 - MIT
+https://www.npmjs.com/package/typed-array-buffer/v/1.0.3
+Copyright (c) 2023 Jordan Harband
+
+typed-array-byte-offset 1.0.5 - MIT
+https://www.npmjs.com/package/typed-array-byte-offset/v/1.0.5
+Copyright (c) 2020 Inspect JS
+
+typed-array-length 1.0.8 - MIT
+https://www.npmjs.com/package/typed-array-length/v/1.0.8
+Copyright (c) 2020 Inspect JS
+
+typedarray.prototype.slice 1.0.6 - MIT
+https://www.npmjs.com/package/typedarray.prototype.slice/v/1.0.6
+Copyright (c) 2023 ECMAScript Shims
+
+which-boxed-primitive 1.1.1 - MIT
+https://www.npmjs.com/package/which-boxed-primitive/v/1.1.1
+Copyright (c) 2019 Jordan Harband
+
+which-builtin-type 1.2.1 - MIT
+https://www.npmjs.com/package/which-builtin-type/v/1.2.1
+Copyright (c) 2020 ECMAScript Shims
+
+which-collection 1.0.2 - MIT
+https://www.npmjs.com/package/which-collection/v/1.0.2
+Copyright (c) 2019 Inspect JS
+
+which-typed-array 1.1.24 - MIT
+https://www.npmjs.com/package/which-typed-array/v/1.1.24
+Copyright (c) 2015 Jordan Harband
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------
+
+bcrypt-pbkdf 1.0.2 - BSD-3-Clause AND ISC
+https://www.npmjs.com/package/bcrypt-pbkdf/v/1.0.2
+
+Credit for the actual porting work goes to:
+Devi Mandiri <me@devi.web.id>
+
+The Blowfish portions are under the following license:
+
+Blowfish block cipher for OpenBSD
+Copyright 1997 Niels Provos <provos@physnet.uni-hamburg.de>
+All rights reserved.
+
+Implementation advice by David Mazieres <dm@lcs.mit.edu>.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+The bcrypt_pbkdf portions are under the following license:
+
+Copyright (c) 2013 Ted Unangst <tedu@openbsd.org>
+
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+Performance improvements (Javascript-specific):
+
+Copyright 2016, Joyent Inc
+Author: Alex Wilson <alex.wilson@joyent.com>
+
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---------------------------------------------------------
+
+semver 7.8.5 - ISC
+https://www.npmjs.com/package/semver/v/7.8.5
+
+The ISC License
+
+Copyright (c) Isaac Z. Schlueter and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---------------------------------------------------------
+
+tweetnacl 0.14.5 - Unlicense
+https://www.npmjs.com/package/tweetnacl/v/0.14.5
+
+Ported in 2014 by Dmitry Chestnykh and Devi Mandiri.
+Public domain.
+Implementation derived from TweetNaCl version 20140427.
+Port of Andrew Moon's Poly1305-donna-16. Public domain.
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+---------------------------------------------------------
+
+glob 13.0.6 - BlueOak-1.0.0
+https://www.npmjs.com/package/glob/v/13.0.6
+
+All packages under `src/` are licensed according to the terms in
+their respective `LICENSE` or `LICENSE.md` files.
+
+The remainder of this project is licensed under the Blue Oak
+Model License, as follows:
+
+lru-cache 11.2.6 - BlueOak-1.0.0
+https://www.npmjs.com/package/lru-cache/v/11.2.6
+
+minimatch 10.2.2 - BlueOak-1.0.0
+https://www.npmjs.com/package/minimatch/v/10.2.2
+
+minipass 7.1.3 - BlueOak-1.0.0
+https://www.npmjs.com/package/minipass/v/7.1.3
+
+path-scurry 2.0.2 - BlueOak-1.0.0
+https://www.npmjs.com/package/path-scurry/v/2.0.2
+
+# Blue Oak Model License
+
+Version 1.0.0
+
+## Purpose
+
+This license gives everyone as much permission to work with
+this software as possible, while protecting contributors
+from liability.
+
+## Acceptance
+
+In order to receive this license, you must agree to its
+rules.  The rules of this license are both obligations
+under that agreement and conditions to your license.
+You must not do anything with this software that triggers
+a rule that you cannot or will not follow.
+
+## Copyright
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe that contributor's
+copyright in it.
+
+## Notices
+
+You must ensure that everyone who gets a copy of
+any part of this software from you, with or without
+changes, also gets the text of this license or a link to
+<https://blueoakcouncil.org/license/1.0.0>.
+
+## Excuse
+
+If anyone notifies you in writing that you have not
+complied with [Notices](#notices), you can keep your
+license by taking all practical steps to comply within 30
+days after the notice.  If you do not do so, your license
+ends immediately.
+
+## Patent
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe any patent claims
+they can license or become able to license.
+
+## Reliability
+
+No contributor can revoke this license.
+
+## No Liability
+
+***As far as the law allows, this software comes as is,
+without any warranty or condition, and no contributor
+will be liable to anyone for any damages related to this
+software or this license, under any kind of legal claim.***
+
+---------------------------------------------------------
+
+get-intrinsic 1.3.0 中改编自 Lodash 4.17.15 的代码片段
+https://github.com/lodash/lodash/blob/4.17.15/dist/lodash.js#L6735-L6744
+https://github.com/lodash/lodash/blob/4.17.15/LICENSE
+
+Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
+
+Based on Underscore.js, copyright Jeremy Ashkenas,
+DocumentCloud and Investigative Reporters & Editors <http://underscorejs.org/>
+
+This software consists of voluntary contributions made by many
+individuals. For exact contribution history, see the revision history
+available at https://github.com/lodash/lodash
+
+The following license applies to all parts of this software except as
+documented below:
+
+====
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====
+
+Copyright and related rights for sample code are waived via CC0. Sample
+code is defined as all source code displayed within the prose of the
+documentation.
+
+CC0: http://creativecommons.org/publicdomain/zero/1.0/
+
+====
+
+Files located in the node_modules and vendor directories are externally
+maintained libraries used by this software which have their own
+licenses; we recommend you read them, as their terms may differ from the
+terms above.

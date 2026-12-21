@@ -39,9 +39,8 @@ runs:
       id: tools
       run: |
         test "$(git -C v rev-parse HEAD)" = "$COMMIT"
-        if [[ "$ROLE" != native ]]; then
-          node scripts/prepare.mjs v "$UPSTREAM_VERSION" "$TAG" "$GITHUB_REPOSITORY"
-        fi
+        npm ci --ignore-scripts --no-audit --no-fund
+        node scripts/prepare.mjs v "$UPSTREAM_VERSION" "$TAG" "$GITHUB_REPOSITORY" "$ROLE"
         npm install --global "$(node -p "require('./v/package.json').packageManager")" --no-audit --no-fund
         cd v
         pnpm --version
@@ -51,8 +50,8 @@ runs:
         path: |
           ${{ steps.tools.outputs.store }}
           .work/native-cache
-        key: ${{ inputs.role }}-${{ hashFiles('v/.nvmrc', 'v/pnpm-lock.yaml', 'v/build/pnpm-lock.yaml', 'v/remote/pnpm-lock.yaml') }}
-        restore-keys: ${{ inputs.role }}-
+        key: ${{ inputs.role }}-v2-${{ hashFiles('v/.nvmrc', 'v/pnpm-lock.yaml', 'v/build/pnpm-lock.yaml', 'v/remote/pnpm-lock.yaml') }}
+        restore-keys: ${{ inputs.role }}-v2-
     - name: 安装 Windows 编译依赖
       if: inputs.role == 'windows'
       shell: pwsh
