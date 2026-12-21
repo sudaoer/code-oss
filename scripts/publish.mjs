@@ -45,9 +45,15 @@ function readJson(command, ...args) {
   return JSON.parse(execFileSync(command, args, { encoding: 'utf8' }));
 }
 
+export function checkReceipt(text, file, hash) {
+  // Git Bash 默认标记二进制模式，Linux 默认标记文本模式。
+  const receipt = /^([0-9a-f]{64}) [ *]([^\r\n]+)$/.exec(text.trimEnd());
+  assert.ok(receipt && receipt[1] === hash && receipt[2] === file, `${file} 与验证包不一致`);
+}
+
 function verifyPackages(info) {
   for (const [file, receipt] of [[windows, 'windows.sha256'], [server, 'server.sha256']]) {
-    assert.equal(readFileSync(receipt, 'utf8').trim(), `${digest(file)}  ${file}`, `${file} 与验证包不一致`);
+    checkReceipt(readFileSync(receipt, 'utf8'), file, digest(file));
   }
   const client = readJson('unzip', '-p', windows, 'resources/app/product.json');
   const remote = readJson('tar', '-xzOf', server, 'code-oss-reh-linux-riscv64/product.json');

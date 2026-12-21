@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkInfo, isLatest } from '../scripts/publish.mjs';
+import { checkInfo, checkReceipt, isLatest } from '../scripts/publish.mjs';
 
 const repo = 'sudaoer/code-oss';
 const run = {
@@ -12,6 +12,14 @@ const info = {
   tag: 'v1.151.1-r1', version: '1.151.1', downstream: run.head_sha, repository: repo,
   commit: 'ab'.repeat(20), buildId: 'ab'.repeat(20), availableAt: '2026-12-19T06:35:07Z'
 };
+
+test('复核 Windows 与 Linux 的校验记录，拒绝换包和重命名', () => {
+  const hash = 'da'.repeat(32);
+  checkReceipt(`${hash} *client.zip\r\n`, 'client.zip', hash);
+  checkReceipt(`${hash}  server.tar.gz\n`, 'server.tar.gz', hash);
+  assert.throws(() => checkReceipt(`${hash} *client.zip`, 'client.zip', '00'.repeat(32)));
+  assert.throws(() => checkReceipt(`${hash} *other.zip`, 'client.zip', hash));
+});
 
 test('补发旧版和旧修订不改变最新版指向', () => {
   const releases = [
