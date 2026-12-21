@@ -58,6 +58,10 @@ export function omitCopilot(root, product, native) {
   edit('src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts',
     [/(\[ChatAIDisabledSettingId\]: \{[^]*?\bdefault: )false/, '$1true'],
     [/(\[ChatConfiguration\.CopilotCliCommandEnabled\]: \{[^]*?\bdefault: )true/, '$1false'],
+    [/^agentPluginDiscoveryRegistry\.register\(new SyncDescriptor\(CopilotCliAgentPluginDiscovery\)[^\n]+\n/m],
+  );
+  edit('src/vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts',
+    ['if (!context || !requests) {', 'if (!context || !requests || !defaultChat.chatExtensionId) {'],
   );
 
   const host = `${platform}/agentHost/node`;

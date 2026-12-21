@@ -23,7 +23,9 @@ exports.activate = async function () {
     assert.equal(ssh.extensionPath.toLowerCase(), path.join(vscode.env.appRoot, 'extensions', ssh.id).toLowerCase());
     await ssh.activate();
     assert.ok(ssh.isActive);
-    assert.ok((await vscode.commands.getCommands()).includes('openremotessh.openEmptyWindow'));
+    const commands = await vscode.commands.getCommands();
+    assert.ok(commands.includes('openremotessh.openEmptyWindow'));
+    assert.ok(!commands.includes('workbench.action.chat.triggerSetup'), '不应提供 Copilot 安装命令');
     const remote = vscode.workspace.getConfiguration('remote.SSH');
     assert.equal(remote.get('connectionBackend'), 'native');
     assert.equal(remote.get('localServerDownload'), 'always');
