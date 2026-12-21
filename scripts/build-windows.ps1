@@ -20,12 +20,7 @@ if (!(Get-Command signtool.exe -ErrorAction SilentlyContinue)) {
 }
 Push-Location -LiteralPath $source
 try {
-    git apply "$PSScriptRoot/windows/zip.patch"
-    try {
-        pnpm.cmd run gulp vscode-win32-x64-min
-    } finally {
-        git apply --reverse "$PSScriptRoot/windows/zip.patch"
-    }
+    pnpm.cmd run gulp vscode-win32-x64-min
 } finally {
     Pop-Location
 }

@@ -1,3 +1,11 @@
+diff --git a/build/npm/dirs.ts b/build/npm/dirs.ts
+--- a/build/npm/dirs.ts
++++ b/build/npm/dirs.ts
+@@ -97,4 +97,3 @@
+ export const separateRoots = [
+ 	'build',
+-	'remote',
+ ];
 diff --git a/build/gulpfile.vscode.ts b/build/gulpfile.vscode.ts
 --- a/build/gulpfile.vscode.ts
 +++ b/build/gulpfile.vscode.ts

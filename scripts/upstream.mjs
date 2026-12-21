@@ -43,7 +43,7 @@ export async function stable() {
     signal: AbortSignal.timeout(30000)
   });
   if (!response.ok) throw new Error(`读取官方稳定版列表失败，HTTP ${response.status}`);
-  return versions(await response.json());
+  return response.json();
 }
 
 export function tagName(version, revision) {

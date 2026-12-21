@@ -21,7 +21,9 @@ product.extensionsGallery = {
 };
 product.extensionEnabledApiProposals ??= {};
 product.extensionEnabledApiProposals['jeanp413.open-remote-ssh'] = ['resolvers', 'contribViewsRemote'];
+const patches = ['builtin-extensions.patch', 'linux-riscv64.patch', 'open-vsx.patch'];
 if (process.platform === 'win32') {
+  patches.push('windows-client.patch');
   product.builtInExtensions.push({
     name: 'jeanp413.open-remote-ssh',
     version: '0.6.2',
@@ -31,8 +33,6 @@ if (process.platform === 'win32') {
   });
 }
 
-// 构建内置扩展时仍用上游锁定的 GitHub 发行包和校验值。
-const patches = ['builtin-extensions.patch', 'linux-riscv64.patch', 'open-vsx.patch'];
 execFileSync('git', ['apply', ...patches.map(name => join(import.meta.dirname, '../patches', name))],
   { cwd: root, stdio: 'inherit' });
 writeFileSync(join(root, 'product.json'), JSON.stringify(product, null, '\t') + '\n');
