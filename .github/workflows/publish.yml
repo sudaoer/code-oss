@@ -1,0 +1,57 @@
+name: 发布配套版本
+run-name: 发布构建 ${{ inputs.build_run || github.event.workflow_run.id }}
+on:
+  workflow_run:
+    workflows: [配套构建]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: 通过两端验证的配套构建运行编号
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: release
+  queue: max
+
+jobs:
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      endsWith(github.event.workflow_run.display_title, ' · 发布')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BUILD_RUN: ${{ inputs.build_run || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 确认来源为主分支成功构建
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish.mjs check
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+      - name: 复核两端测试过的原包并发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish.mjs

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { checkInfo, isLatest } from '../scripts/publish.mjs';
+
+const repo = 'sudaoer/code-oss';
+const run = {
+  path: '.github/workflows/build.yml', event: 'workflow_dispatch', head_branch: 'main',
+  head_repository: { full_name: repo }, status: 'completed', conclusion: 'success',
+  head_sha: 'cd'.repeat(20), display_title: 'v1.151.1-r1 · 验证'
+};
+const info = {
+  tag: 'v1.151.1-r1', version: '1.151.1', downstream: run.head_sha, repository: repo,
+  commit: 'ab'.repeat(20), buildId: 'ab'.repeat(20), availableAt: '2026-12-19T06:35:07Z'
+};
+
+test('补发旧版和旧修订不改变最新版指向', () => {
+  const releases = [
+    { tag_name: 'v1.151.1-r2' }, { tag_name: 'v1.153.0-r1', draft: true },
+    { tag_name: 'v1.152.1-r1', prerelease: true }, { tag_name: 'other' }
+  ];
+  assert.equal(isLatest('v1.150.9-r7', releases), false);
+  assert.equal(isLatest('v1.151.1-r1', releases), false);
+  assert.equal(isLatest('v1.151.1-r10', releases), true);
+  assert.equal(isLatest('v1.152.0-r1', releases), true);
+});
+
+test('校验发布来源、候选构建标识和版本', () => {
+  checkInfo(info, run, repo);
+  checkInfo(info, { ...run, display_title: 'v1.151.1-r1 · 发布' }, repo);
+  for (const change of [
+    { path: 'other.yml' }, { head_branch: 'dev' }, { event: 'pull_request' }, { head_sha: '00'.repeat(20) },
+    { conclusion: 'failure' }, { status: 'queued' }, { head_repository: { full_name: 'other/code-oss' } }
+  ]) assert.throws(() => checkInfo(info, { ...run, ...change }, repo));
+  for (const change of [{ buildId: 'cd'.repeat(20) }, { version: '1.152.1' }, { availableAt: '无效' }]) {
+    assert.throws(() => checkInfo({ ...info, ...change }, run, repo));
+  }
+});
