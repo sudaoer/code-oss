@@ -56,7 +56,7 @@ node scripts/verify-distribution.mjs windows $package
 $dist = New-Item -ItemType Directory -Path 'dist' -Force
 $zip = [IO.File]::Create((Join-Path $dist.FullName 'code-oss-win32-x64.zip'))
 try {
-    [IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, [IO.Compression.CompressionLevel]::Fastest, $false)
+    [IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, [IO.Compression.CompressionLevel]::SmallestSize, $false)
 } finally {
     $zip.Dispose()
 }
