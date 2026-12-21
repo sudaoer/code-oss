@@ -1,0 +1,36 @@
+name: 跟踪上游稳定版
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      retry_version:
+        description: 需要重试的上游版本号 X.Y.Z，留空时检查所有缺失版本
+        type: string
+        required: false
+
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 检查遗漏版本与发布进度
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETRY_VERSION: ${{ inputs.retry_version }}
+        run: node scripts/watch.mjs
