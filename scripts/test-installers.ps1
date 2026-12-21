@@ -8,12 +8,19 @@ if (!$IsWindows -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
 function Invoke-Setup {
     param([string] $File, [string] $Log, [string] $Tasks)
     $arguments = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/LOG="{0}"' -f $Log)
-    if ($Tasks) { $arguments += '/MERGETASKS="{0}"' -f $Tasks }
-    $process = Start-Process -FilePath $File -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
-    if ($process.ExitCode -ne 0) {
+    if ($Tasks) { $arguments += '/NOCLOSEAPPLICATIONS', '/NORESTARTAPPLICATIONS', ('/MERGETASKS="{0}"' -f $Tasks) }
+    Write-Host "执行 $File，日志 $Log"
+    $process = Start-Process -FilePath $File -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    $finished = $process.WaitForExit(180000)
+    if (!$finished -or $process.ExitCode -ne 0) {
         if (Test-Path -LiteralPath $Log) { Get-Content -LiteralPath $Log -Tail 30 }
+        if (!$finished) {
+            $process.Kill($true)
+            throw "$File 执行超过 3 分钟"
+        }
         throw "$File 执行失败，退出码 $($process.ExitCode)"
     }
+    Write-Host "$File 执行成功"
 }
 
 foreach ($target in 'user', 'system') {
