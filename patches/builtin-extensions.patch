@@ -1,0 +1,9 @@
+diff --git a/build/lib/builtInExtensions.ts b/build/lib/builtInExtensions.ts
+--- a/build/lib/builtInExtensions.ts
++++ b/build/lib/builtInExtensions.ts
+@@ -91,5 +91,3 @@
+ 		input = ext.fromGithub(extension, { asset });
+-	} else if (productjson.extensionsGallery?.serviceUrl) {
+-		input = ext.fromMarketplace(productjson.extensionsGallery.serviceUrl, extension);
+ 	} else {
+ 		input = ext.fromGithub(extension);

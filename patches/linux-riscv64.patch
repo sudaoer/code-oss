@@ -1,0 +1,26 @@
+diff --git a/src/vs/platform/extensions/common/extensions.ts b/src/vs/platform/extensions/common/extensions.ts
+--- a/src/vs/platform/extensions/common/extensions.ts
++++ b/src/vs/platform/extensions/common/extensions.ts
+@@ -414,2 +414,3 @@
+ 	LINUX_ARM64 = 'linux-arm64',
++	LINUX_RISCV64 = 'linux-riscv64',
+ 	LINUX_ARMHF = 'linux-armhf',
+diff --git a/src/vs/platform/extensionManagement/common/extensionManagement.ts b/src/vs/platform/extensionManagement/common/extensionManagement.ts
+--- a/src/vs/platform/extensionManagement/common/extensionManagement.ts
++++ b/src/vs/platform/extensionManagement/common/extensionManagement.ts
+@@ -49,2 +49,3 @@
+ 		case TargetPlatform.LINUX_ARM64: return 'Linux ARM 64';
++		case TargetPlatform.LINUX_RISCV64: return 'Linux RISC-V 64';
+ 		case TargetPlatform.LINUX_ARMHF: return 'Linux ARM';
+@@ -72,2 +73,3 @@
+ 		case TargetPlatform.LINUX_ARM64: return TargetPlatform.LINUX_ARM64;
++		case TargetPlatform.LINUX_RISCV64: return TargetPlatform.LINUX_RISCV64;
+ 		case TargetPlatform.LINUX_ARMHF: return TargetPlatform.LINUX_ARMHF;
+@@ -104,4 +106,7 @@
+ 				return TargetPlatform.LINUX_ARM64;
+ 			}
++			if (arch === 'riscv64') {
++				return TargetPlatform.LINUX_RISCV64;
++			}
+ 			if (arch === 'arm') {
+ 				return TargetPlatform.LINUX_ARMHF;

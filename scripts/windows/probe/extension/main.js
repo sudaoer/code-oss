@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vscode = require('vscode');
+
+exports.activate = async function () {
+  const result = process.env.CODE_OSS_PROBE_RESULT;
+  if (!result) return;
+
+  try {
+    const ssh = vscode.extensions.getExtension('jeanp413.open-remote-ssh');
+    assert.ok(ssh, '未发现 Open Remote - SSH');
+    assert.equal(ssh.extensionPath.toLowerCase(), path.join(vscode.env.appRoot, 'extensions', ssh.id).toLowerCase());
+    await ssh.activate();
+    assert.ok(ssh.isActive);
+    assert.ok((await vscode.commands.getCommands()).includes('openremotessh.openEmptyWindow'));
+
+    const editor = vscode.workspace.getConfiguration('editor');
+    if (process.env.CODE_OSS_PROBE_PHASE === 'initial') {
+      await editor.update('tabSize', 7, vscode.ConfigurationTarget.Global);
+    } else {
+      assert.equal(editor.inspect('tabSize').globalValue, 7);
+    }
+    fs.writeFileSync(result, JSON.stringify({ passed: true, ssh: ssh.packageJSON.version }));
+  } catch (error) {
+    fs.writeFileSync(result, JSON.stringify({ passed: false, error: error.stack }));
+  } finally {
+    await vscode.commands.executeCommand('workbench.action.quit');
+  }
+};

@@ -1,0 +1,71 @@
+name: 准备 Code - OSS 源码
+description: 检出锁定提交，使用上游指定的 Node.js 与 pnpm
+inputs:
+  role:
+    description: windows、server 或 native
+    required: true
+  commit:
+    description: 上游提交
+    required: true
+  version:
+    description: 上游版本
+    required: true
+  tag:
+    description: 配套发布标签
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: git config --global core.longpaths true
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: microsoft/vscode
+        ref: ${{ inputs.commit }}
+        path: v
+        persist-credentials: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: v/.nvmrc
+        package-manager-cache: false
+    - name: 配置产品与包管理器
+      shell: bash
+      env:
+        UPSTREAM_VERSION: ${{ inputs.version }}
+        TAG: ${{ inputs.tag }}
+        ROLE: ${{ inputs.role }}
+        COMMIT: ${{ inputs.commit }}
+      id: tools
+      run: |
+        test "$(git -C v rev-parse HEAD)" = "$COMMIT"
+        if [[ "$ROLE" != native ]]; then
+          node scripts/prepare.mjs v "$UPSTREAM_VERSION" "$TAG" "$GITHUB_REPOSITORY"
+        fi
+        npm install --global "$(node -p "require('./v/package.json').packageManager")" --no-audit --no-fund
+        cd v
+        pnpm --version
+        echo "store=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.tools.outputs.store }}
+          .work/native-cache
+        key: ${{ inputs.role }}-${{ hashFiles('v/.nvmrc', 'v/pnpm-lock.yaml', 'v/build/pnpm-lock.yaml', 'v/remote/pnpm-lock.yaml') }}
+        restore-keys: ${{ inputs.role }}-
+    - name: 安装 Windows 编译依赖
+      if: inputs.role == 'windows'
+      shell: pwsh
+      working-directory: v
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        FOUNDRY_LOCAL_SKIP_INSTALL: '1'
+      run: pnpm install --frozen-lockfile
+    - name: 安装服务端编译依赖
+      if: inputs.role == 'server'
+      shell: bash
+      working-directory: v
+      run: |
+        pnpm install --frozen-lockfile --ignore-scripts
+        pnpm -C build install --frozen-lockfile --ignore-scripts

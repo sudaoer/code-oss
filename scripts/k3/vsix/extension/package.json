@@ -1,0 +1,12 @@
+{
+  "name": "k3-remote-check",
+  "publisher": "code-oss",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.100.0" },
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onCommand:k3-check.runtime"],
+  "main": "./index.cjs",
+  "contributes": {
+    "commands": [{ "command": "k3-check.runtime", "title": "检查远端扩展宿主" }]
+  }
+}

@@ -1,0 +1,36 @@
+#requires -Version 7.4
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+
+if ($env:BUILD_SOURCEVERSION -cnotmatch '^[0-9a-f]{40}$') {
+    throw '缺少有效的配套构建标识'
+}
+
+$source = (Resolve-Path -LiteralPath $env:VSCODE_DIR).Path
+$package = Join-Path (Split-Path -Parent $source) 'VSCode-win32-x64'
+Push-Location -LiteralPath $source
+try {
+    pnpm.cmd run gulp vscode-win32-x64-min
+} finally {
+    Pop-Location
+}
+
+$app = Join-Path $package 'resources/app'
+$product = Get-Content -Raw -LiteralPath "$app/product.json" | ConvertFrom-Json -AsHashtable
+if ($product.commit -cne $env:BUILD_SOURCEVERSION) {
+    throw 'Windows 客户端构建标识与锁定版本不符'
+}
+$ssh = Join-Path $app 'extensions/jeanp413.open-remote-ssh'
+foreach ($file in 'LICENSE.txt', 'package.json', 'lib/extension.js', 'lib/scripts/server-setup.sh') {
+    if (!(Test-Path -LiteralPath "$ssh/$file" -PathType Leaf)) {
+        throw "内置 Open Remote - SSH 缺少 $file"
+    }
+}
+
+$dist = New-Item -ItemType Directory -Path 'dist' -Force
+$zip = [IO.File]::Create((Join-Path $dist.FullName 'code-oss-win32-x64.zip'))
+try {
+    [IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, [IO.Compression.CompressionLevel]::Fastest, $false)
+} finally {
+    $zip.Dispose()
+}

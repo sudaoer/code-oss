@@ -1,0 +1,8 @@
+{
+  "name": "code-oss-probe",
+  "publisher": "sudaoer",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.100.0" },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./main.js"
+}
