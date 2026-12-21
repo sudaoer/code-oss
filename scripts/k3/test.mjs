@@ -7,13 +7,11 @@ import { promisify } from 'node:util';
 
 const [host = 'k3', mode] = process.argv.slice(2);
 assert.match(host, /^[a-z0-9][a-z0-9._-]*$/, '请使用小写 SSH 主机别名');
-assert.ok(!mode || mode === '--published', '用法：node scripts/k3/test.mjs [k3] [--published]');
+assert.ok(!mode || ['--published', '--upgrade'].includes(mode), '用法：node scripts/k3/test.mjs [k3] [--published | --upgrade]');
 const root = resolve(import.meta.dirname, '../..');
 const work = join(root, '.work');
 mkdirSync(work, { recursive: true });
 const temp = mkdtempSync(join(work, 'k3-'));
-const zip = join(root, 'dist/code-oss-win32-x64.zip');
-const archive = join(root, 'dist/code-oss-reh-linux-riscv64.tar.gz');
 const ssh = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=15'];
 const run = promisify(execFile);
 const options = { windowsHide: true, timeout: 180_000 };
@@ -23,7 +21,8 @@ const args = [`--user-data-dir=${profile}`, `--extensions-dir=${extensions}`, '-
 
 // 将本机的候选包映射到远端环回端口，走扩展自身的下载和安装流程。
 let tunnel, server, downloads = 0;
-async function serveCandidate(template) {
+async function serveCandidate(template, archive) {
+  downloads = 0;
   const size = statSync(archive).size;
   const endpoint = template.replace('https://github.com', '');
   const expected = endpoint.replace('${os}', 'linux').replace('${arch}', 'riscv64');
@@ -96,19 +95,28 @@ rm -rf -- "$1"
   });
 }
 
-let remote;
-try {
-  console.log(`临时验收目录 ${temp}`);
-  await run('tar.exe', ['-xf', zip, '-C', temp], options);
-  const client = join(temp, 'Code - OSS.exe');
-  const app = join(temp, 'resources/app');
+async function unpack(name) {
+  const dist = join(root, 'dist', name);
+  const dir = join(temp, name || 'current');
+  mkdirSync(dir);
+  await run('tar.exe', ['-xf', join(dist, 'code-oss-win32-x64.zip'), '-C', dir], options);
+  const client = join(dir, 'Code - OSS.exe');
+  const app = join(dir, 'resources/app');
   const product = JSON.parse(readFileSync(join(app, 'product.json'), 'utf8'));
   assert.match(product.commit, /^[a-f0-9]{40}$/);
-  if (process.env.BUILD_SOURCEVERSION) assert.equal(product.commit, process.env.BUILD_SOURCEVERSION);
+  if (!name && process.env.BUILD_SOURCEVERSION) assert.equal(product.commit, process.env.BUILD_SOURCEVERSION);
   assert.match(product.serverDownloadUrlTemplate, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/v\d+\.\d+\.\d+-r\d+\/code-oss-reh-\$\{os\}-\$\{arch\}\.tar\.gz$/);
   assert.equal(product.extensionsGallery.serviceUrl, 'https://open-vsx.org/vscode/gallery');
   console.log(product.version, product.commit);
+  return { client, app, product, archive: join(dist, 'code-oss-reh-linux-riscv64.tar.gz') };
+}
 
+let remote;
+try {
+  console.log(`临时验收目录 ${temp}`);
+  const current = await unpack('');
+  const previous = mode === '--upgrade' ? await unpack('previous') : undefined;
+  if (previous) assert.notEqual(previous.product.commit, current.product.commit);
   await run('tar.exe', ['-a', '-cf', join(temp, 'check.zip'), '-C', join(import.meta.dirname, 'vsix'), 'extension'], options);
   renameSync(join(temp, 'check.zip'), join(temp, 'check.vsix'));
   const { stdout } = await run('ssh.exe', [...ssh, host,
@@ -124,15 +132,23 @@ try {
     'terminal.integrated.enablePersistentSessions': false,
     'window.restoreWindows': 'none'
   };
-  if (!mode) settings['remote.SSH.serverDownloadUrlTemplate'] = await serveCandidate(product.serverDownloadUrlTemplate);
   mkdirSync(join(profile, 'User'), { recursive: true });
-  writeFileSync(join(profile, 'User/settings.json'), JSON.stringify(settings));
-  await check(client, remote, '首次连接');
-  stopDownload();
-  if (!mode) assert.ok(downloads > 0, '首次连接未下载候选包');
-  const installed = await run('ssh.exe', [...ssh, host, 'cat', `${remote}/server/bin/${product.commit}/product.json`], options);
-  assert.equal(JSON.parse(installed.stdout).commit, product.commit);
-  await check(client, remote, '重连');
+  const connect = async ({ client, product, archive }, phase) => {
+    if (mode !== '--published') {
+      settings['remote.SSH.serverDownloadUrlTemplate'] = await serveCandidate(product.serverDownloadUrlTemplate, archive);
+    }
+    writeFileSync(join(profile, 'User/settings.json'), JSON.stringify(settings));
+    await check(client, remote, phase);
+    stopDownload();
+    if (mode !== '--published') assert.ok(downloads > 0, '首次连接未下载候选包');
+    const installed = await run('ssh.exe', [...ssh, host, 'cat', `${remote}/server/bin/${product.commit}/product.json`], options);
+    assert.equal(JSON.parse(installed.stdout).commit, product.commit);
+  };
+  await connect(previous ?? current, '首次连接');
+  if (previous) await connect(current, '升级');
+  await check(current.client, remote, '重连');
+  if (previous) await check(previous.client, remote, '回退');
+  const { client, app } = current;
   const install = 'GitHub.github-vscode-theme@6.7.0';
   const cli = [join(app, 'out/cli.js'), ...args];
   const cliOptions = { ...options, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } };

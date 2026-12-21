@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { writeFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const { dirname, join } = require('node:path');
 const vscode = require('vscode');
 
@@ -44,11 +44,15 @@ exports.run = async () => {
     await testTerminal(folder);
     await commands.executeCommand('workbench.extensions.installExtension', Uri.file(join(dirname(output), 'check.vsix')));
   } else {
-    assert.equal(await commands.executeCommand('k3-check.runtime'), 'linux-riscv64');
+    const product = JSON.parse(readFileSync(join(vscode.env.appRoot, 'product.json'), 'utf8'));
+    const runtime = await commands.executeCommand('k3-check.runtime');
+    assert.equal(runtime.target, 'linux-riscv64');
+    assert.equal(runtime.version, vscode.version);
+    assert.equal(runtime.commit, product.commit);
   }
   assert.equal(Buffer.from(await workspace.fs.readFile(uri)).toString().trim(), text);
   const matches = [];
   await workspace.findTextInFiles({ pattern: text }, match => matches.push(match.uri.toString()));
   assert.deepEqual(matches, [uri.toString()]);
-  writeFileSync(output, JSON.stringify({ phase, remote: vscode.env.remoteName, matches: matches.length }));
+  writeFileSync(output, JSON.stringify({ phase, version: vscode.version, remote: vscode.env.remoteName, matches: matches.length }));
 };
